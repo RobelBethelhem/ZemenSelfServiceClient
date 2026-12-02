@@ -1,0 +1,276 @@
+import React, { useEffect, useRef, useState } from 'react'
+import PropTypes from 'prop-types'
+import { askZemenAi } from '../../api/zemenAi'
+import renderRichText from '../announcement/richText'
+
+// The "Ask AI" side of the help panel: a chat with Zemen AI. The conversation
+// is kept for this browser session (sessionStorage), so closing the panel or
+// changing page does not lose it; signing out of the browser session does.
+
+const STORE_KEY = 'zbss.ai.chat'
+const MAX_HISTORY = 12
+
+const SUGGESTIONS = [
+  'What is the annual leave policy?',
+  'What does the medical benefit cover for my family?',
+  'What are the rules for working remotely?',
+]
+
+const readStore = () => {
+  try {
+    const parsed = JSON.parse(window.sessionStorage.getItem(STORE_KEY) || '[]')
+    return Array.isArray(parsed)
+      ? parsed.filter((m) => m && m.role && typeof m.content === 'string')
+      : []
+  } catch (e) {
+    return []
+  }
+}
+
+const writeStore = (messages) => {
+  try {
+    window.sessionStorage.setItem(STORE_KEY, JSON.stringify(messages.slice(-40)))
+  } catch (e) {
+    /* storage full or blocked — the chat just won't survive a reload */
+  }
+}
+
+let seq = 0
+const newId = () => {
+  seq += 1
+  return `m${Date.now().toString(36)}${seq}`
+}
+
+// The model's private <thought> notes are never shown.
+const stripThoughts = (s) =>
+  String(s || '')
+    .replace(/<thought>[\s\S]*?(<\/thought>|$)/gi, '')
+    .trim()
+
+// Light Markdown the answers use, mapped onto what renderRichText supports:
+// headings become bold lines and bullets become "•".
+const tidyMarkdown = (s) =>
+  stripThoughts(s)
+    .replace(/^#{1,6}\s+(.+)$/gm, '**$1**')
+    .replace(/^\s*[-*]\s+/gm, '• ')
+
+const citationLabel = (c) => {
+  if (!c) return null
+  if (typeof c === 'string') return c
+  const base = c.title || c.name || c.source || c.document || c.file || null
+  return base ? String(base) : null
+}
+
+const AiChat = ({ accessToken }) => {
+  const [messages, setMessages] = useState(readStore)
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+  const abortRef = useRef(null)
+  const listRef = useRef(null)
+  const inputRef = useRef(null)
+
+  useEffect(() => {
+    writeStore(messages.filter((m) => !m.pending))
+    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight
+  }, [messages])
+
+  // Closing the panel mid-answer stops the request; what arrived is kept.
+  useEffect(
+    () => () => {
+      if (abortRef.current) abortRef.current.abort()
+    },
+    [],
+  )
+
+  const patch = (id, change) =>
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...change(m) } : m)))
+
+  const send = async (text) => {
+    const query = String(text || '').trim()
+    if (!query || busy) return
+
+    const history = messages
+      .filter((m) => !m.pending && !m.error && m.content)
+      .slice(-MAX_HISTORY)
+      .map((m) => ({ role: m.role, content: stripThoughts(m.content) }))
+
+    const answerId = newId()
+    setMessages((prev) => [
+      ...prev,
+      { id: newId(), role: 'user', content: query },
+      { id: answerId, role: 'assistant', content: '', pending: true },
+    ])
+    setInput('')
+    setBusy(true)
+    setStatus('Thinking…')
+
+    const controller = new AbortController()
+    abortRef.current = controller
+    try {
+      await askZemenAi({
+        accessToken,
+        query,
+        history,
+        signal: controller.signal,
+        onEvent: (event, data) => {
+          if (event === 'token' && typeof data === 'string') {
+            setStatus('')
+            patch(answerId, (m) => ({ content: m.content + data }))
+          } else if (event === 'status' && data && data.message) {
+            setStatus(String(data.message))
+          } else if (event === 'citations' && Array.isArray(data) && data.length) {
+            patch(answerId, () => ({
+              citations: data.map(citationLabel).filter(Boolean).slice(0, 6),
+            }))
+          } else if (event === 'error') {
+            patch(answerId, () => ({
+              error: (data && data.message) || 'The answer was interrupted.',
+            }))
+          }
+        },
+      })
+      patch(answerId, (m) => ({
+        pending: false,
+        error:
+          m.error || (stripThoughts(m.content) ? '' : 'No answer came back. Please try again.'),
+      }))
+    } catch (e) {
+      const stopped = e && e.name === 'AbortError'
+      patch(answerId, (m) => ({
+        pending: false,
+        stopped,
+        error: stopped ? '' : e.message || 'Zemen AI is not available right now.',
+      }))
+    } finally {
+      abortRef.current = null
+      setBusy(false)
+      setStatus('')
+      if (inputRef.current) inputRef.current.focus()
+    }
+  }
+
+  const stop = () => {
+    if (abortRef.current) abortRef.current.abort()
+  }
+
+  const clear = () => {
+    stop()
+    setMessages([])
+  }
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      send(input)
+    }
+  }
+
+  return (
+    <div className="zb-ai">
+      <div className="zb-ai-list" ref={listRef} aria-live="polite">
+        {messages.length === 0 ? (
+          <div className="zb-ai-welcome">
+            <div className="zb-ai-badge" aria-hidden="true">
+              AI
+            </div>
+            <div className="zb-ai-welcome-title">Ask Zemen AI</div>
+            <p>
+              Answers come from Zemen Bank&apos;s policy documents and knowledge base. Ask in your
+              own words.
+            </p>
+            <div className="zb-ai-suggestions">
+              {SUGGESTIONS.map((s) => (
+                <button key={s} type="button" onClick={() => send(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          messages.map((m) =>
+            m.role === 'user' ? (
+              <div key={m.id} className="zb-ai-msg is-user">
+                <div className="zb-ai-bubble">{m.content}</div>
+              </div>
+            ) : (
+              <div key={m.id} className="zb-ai-msg is-ai">
+                <span className="zb-ai-avatar" aria-hidden="true">
+                  AI
+                </span>
+                <div className="zb-ai-bubble">
+                  {stripThoughts(m.content) ? (
+                    <div className="zb-ai-text">
+                      {renderRichText(tidyMarkdown(m.content), m.id)}
+                    </div>
+                  ) : m.pending ? (
+                    <div className="zb-ai-typing">
+                      <span />
+                      <span />
+                      <span />
+                      {status ? <em>{status}</em> : null}
+                    </div>
+                  ) : null}
+                  {m.stopped ? <div className="zb-ai-note">Stopped.</div> : null}
+                  {m.error ? <div className="zb-ai-error">{m.error}</div> : null}
+                  {m.citations && m.citations.length ? (
+                    <div className="zb-ai-cites">
+                      <span>Sources:</span>
+                      {m.citations.map((c) => (
+                        <span key={c} className="zb-ai-cite">
+                          {c}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            ),
+          )
+        )}
+      </div>
+
+      <div className="zb-ai-compose">
+        <textarea
+          ref={inputRef}
+          rows={1}
+          value={input}
+          maxLength={2000}
+          placeholder="Ask about a policy or procedure…"
+          aria-label="Ask Zemen AI"
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={onKeyDown}
+        />
+        {busy ? (
+          <button type="button" className="zb-ai-send is-stop" onClick={stop} aria-label="Stop">
+            ■
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="zb-ai-send"
+            onClick={() => send(input)}
+            disabled={!input.trim()}
+            aria-label="Send"
+          >
+            ➤
+          </button>
+        )}
+      </div>
+      <div className="zb-ai-foot">
+        <span>Zemen AI can make mistakes — check important answers with HR.</span>
+        {messages.length ? (
+          <button type="button" onClick={clear} disabled={busy}>
+            New chat
+          </button>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+AiChat.propTypes = {
+  accessToken: PropTypes.string,
+}
+
+export default AiChat

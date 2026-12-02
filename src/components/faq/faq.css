@@ -326,3 +326,318 @@
     display: none !important;
   }
 }
+
+/* --- FAQ / Ask AI switch ----------------------------------------------------- */
+
+.zb-faq-modes {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+  margin: 10px 16px 0;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--cui-tertiary-bg, #f3f4f7);
+  border: 1px solid var(--cui-border-color, #dee2e6);
+}
+
+.zb-faq-modes button {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--cui-secondary-color, #6c757d);
+  background: transparent;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zb-faq-modes button.is-active {
+  color: var(--zb-faq-accent);
+  background: var(--cui-body-bg, #fff);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+.zb-faq-spark {
+  font-size: 0.8rem;
+}
+
+/* --- Ask AI chat -------------------------------------------------------------------- */
+
+.zb-faq-panel.is-chat .zb-ai {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.zb-ai {
+  display: flex;
+  flex-direction: column;
+}
+
+.zb-ai-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 14px 6px;
+}
+
+.zb-ai-welcome {
+  padding: 18px 8px 8px;
+  text-align: center;
+  color: var(--cui-secondary-color, #6c757d);
+  font-size: 0.88rem;
+}
+
+.zb-ai-badge,
+.zb-ai-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  background: linear-gradient(135deg, #8e1b22, var(--zb-faq-accent) 55%, #ff6b5a);
+}
+
+.zb-ai-badge {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  font-size: 1rem;
+  box-shadow: 0 8px 18px rgba(var(--zb-faq-accent-rgb), 0.35);
+}
+
+.zb-ai-welcome-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--cui-emphasis-color, #080a0c);
+}
+
+.zb-ai-welcome p {
+  margin: 6px 0 14px;
+}
+
+.zb-ai-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zb-ai-suggestions button {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--cui-border-color, #dee2e6);
+  color: var(--cui-body-color, #212529);
+  background: var(--cui-body-bg, #fff);
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.zb-ai-suggestions button:hover {
+  border-color: var(--zb-faq-accent);
+  color: var(--zb-faq-accent);
+}
+
+.zb-ai-msg {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.zb-ai-msg.is-user {
+  justify-content: flex-end;
+}
+
+.zb-ai-avatar {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  font-size: 0.66rem;
+}
+
+.zb-ai-bubble {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.zb-ai-msg.is-user .zb-ai-bubble {
+  color: #fff;
+  background: var(--zb-faq-accent);
+  border-bottom-right-radius: 4px;
+  white-space: pre-wrap;
+}
+
+.zb-ai-msg.is-ai .zb-ai-bubble {
+  color: var(--cui-body-color, #212529);
+  background: var(--cui-tertiary-bg, #f3f4f7);
+  border-bottom-left-radius: 4px;
+}
+
+.zb-ai-text p {
+  margin: 0 0 0.5rem;
+}
+
+.zb-ai-text p:last-child {
+  margin-bottom: 0;
+}
+
+.zb-ai-typing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+}
+
+.zb-ai-typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cui-secondary-color, #6c757d);
+  animation: zb-ai-dot 1.2s ease-in-out infinite;
+}
+
+.zb-ai-typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.zb-ai-typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.zb-ai-typing em {
+  margin-left: 6px;
+  font-size: 0.78rem;
+  color: var(--cui-secondary-color, #6c757d);
+}
+
+@keyframes zb-ai-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.zb-ai-error {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: #b02a37;
+}
+
+.zb-ai-note {
+  margin-top: 4px;
+  font-size: 0.76rem;
+  color: var(--cui-secondary-color, #6c757d);
+}
+
+.zb-ai-cites {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--cui-secondary-color, #6c757d);
+}
+
+.zb-ai-cite {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cui-border-color, #dee2e6);
+  background: var(--cui-body-bg, #fff);
+}
+
+.zb-ai-compose {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0 12px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--cui-border-color, #dee2e6);
+  background: var(--cui-body-bg, #fff);
+}
+
+.zb-ai-compose:focus-within {
+  border-color: var(--zb-faq-accent);
+  box-shadow: 0 0 0 3px rgba(var(--zb-faq-accent-rgb), 0.15);
+}
+
+.zb-ai-compose textarea {
+  flex: 1 1 auto;
+  min-height: 22px;
+  max-height: 110px;
+  padding: 2px 4px;
+  border: 0;
+  outline: none;
+  resize: none;
+  field-sizing: content; /* grows with the text where supported */
+  color: var(--cui-body-color, #212529);
+  background: transparent;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.zb-ai-send {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--zb-faq-accent);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.zb-ai-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.zb-ai-send.is-stop {
+  background: var(--cui-secondary-color, #6c757d);
+}
+
+.zb-ai-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 14px 10px;
+  font-size: 0.7rem;
+  color: var(--cui-secondary-color, #6c757d);
+}
+
+.zb-ai-foot button {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--zb-faq-accent);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zb-ai-typing span {
+    animation: none;
+  }
+}

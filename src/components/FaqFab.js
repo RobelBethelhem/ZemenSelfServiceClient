@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import { fetchFaqs, FAQ_CHANGED_EVENT, FAQ_TOPICS, topicForPath, topicLabel } from '../api/faq'
 import renderRichText from './announcement/richText'
+import AiChat from './faq/AiChat'
 import './faq/faq.css'
 
 // Mounted once by DefaultLayout, next to AnnouncementGate. A round help button
@@ -13,8 +14,8 @@ import './faq/faq.css'
 //   corner when the window is resized.
 // - Opens on the questions for the page the employee is on (Guaranty form ->
 //   Guaranty questions) when there are any.
-// - Renders nothing when there are no published questions or the API cannot be
-//   reached: the same fail-silent rule as the announcement gate.
+// - Two modes: the FAQ list, and "Ask AI" (a chat with Zemen AI, the bank's
+//   policy assistant). With no published questions it opens straight on Ask AI.
 
 const SIZE = 56
 const EDGE = 16 // closest the button may get to a screen edge
@@ -23,6 +24,23 @@ const DRAG_THRESHOLD = 6 // px of movement before a press counts as a drag
 const MOBILE_MAX = 576
 const POS_KEY = 'zbss.faq.position'
 const OPENED_KEY = 'zbss.faq.opened'
+const MODE_KEY = 'zbss.help.mode'
+
+const readMode = () => {
+  try {
+    return window.sessionStorage.getItem(MODE_KEY) === 'ai' ? 'ai' : 'faq'
+  } catch (e) {
+    return 'faq'
+  }
+}
+
+const writeMode = (mode) => {
+  try {
+    window.sessionStorage.setItem(MODE_KEY, mode)
+  } catch (e) {
+    /* storage blocked — the panel just opens on FAQ next time */
+  }
+}
 
 const readStorage = (key) => {
   try {
@@ -85,18 +103,26 @@ const toFraction = (p, vp) => {
 
 // The panel opens toward whichever side of the screen has more room; on a
 // phone it is a bottom sheet instead.
-const panelStyleFor = (fab, vp) => {
+// A chat keeps a fixed height (so the input stays put at the bottom) and is a
+// little wider; the FAQ list only grows as tall as its questions.
+const panelStyleFor = (fab, vp, chat = false) => {
+  const sized = (style) => (chat ? { ...style, height: style.maxHeight } : style)
   if (vp.w < MOBILE_MAX) {
-    return { left: 8, right: 8, bottom: 8, maxHeight: Math.round(vp.h * 0.8) }
+    return sized({ left: 8, right: 8, bottom: 8, maxHeight: Math.round(vp.h * 0.8) })
   }
-  const width = Math.min(400, vp.w - 2 * EDGE)
+  const width = Math.min(chat ? 420 : 400, vp.w - 2 * EDGE)
   const onRight = fab.x + SIZE / 2 > vp.w / 2
   const left = Math.min(vp.w - width - EDGE, Math.max(EDGE, onRight ? fab.x + SIZE - width : fab.x))
   if (fab.y + SIZE / 2 > vp.h / 2) {
-    return { left, width, bottom: vp.h - fab.y + GAP, maxHeight: Math.min(560, fab.y - GAP - EDGE) }
+    return sized({
+      left,
+      width,
+      bottom: vp.h - fab.y + GAP,
+      maxHeight: Math.min(600, fab.y - GAP - EDGE),
+    })
   }
   const top = fab.y + SIZE + GAP
-  return { left, width, top, maxHeight: Math.min(560, vp.h - top - EDGE) }
+  return sized({ left, width, top, maxHeight: Math.min(600, vp.h - top - EDGE) })
 }
 
 const QuestionIcon = () => (
@@ -141,6 +167,12 @@ const FaqFab = () => {
   const [topic, setTopic] = useState('all')
   const [query, setQuery] = useState('')
   const [openId, setOpenId] = useState(null)
+  const [mode, setModeState] = useState(readMode)
+
+  const setMode = (next) => {
+    setModeState(next)
+    writeMode(next)
+  }
 
   const fabRef = useRef(null)
   const panelRef = useRef(null)
@@ -177,10 +209,6 @@ const FaqFab = () => {
   useEffect(() => {
     setOpen(false)
   }, [location.pathname])
-
-  useEffect(() => {
-    if (!items.length) setOpen(false)
-  }, [items.length])
 
   useEffect(() => {
     if (!open) return undefined
@@ -226,6 +254,8 @@ const FaqFab = () => {
     setTopic(pageTopic && counts[pageTopic] ? pageTopic : 'all')
     setQuery('')
     setOpenId(null)
+    // Nothing to browse yet: go straight to Ask AI.
+    if (!items.length) setMode('ai')
     setOpen(true)
     if (isNew) {
       setIsNew(false)
@@ -285,7 +315,7 @@ const FaqFab = () => {
     else openPanel()
   }
 
-  if (!accessToken || !items.length) return null
+  if (!accessToken) return null
 
   const fabPos = dragPos || toPixels(fraction, viewport)
   const isMobile = viewport.w < MOBILE_MAX
@@ -297,8 +327,8 @@ const FaqFab = () => {
       {open ? (
         <div
           ref={panelRef}
-          className="zb-faq-panel"
-          style={panelStyleFor(fabPos, viewport)}
+          className={`zb-faq-panel${mode === 'ai' ? ' is-chat' : ''}`}
+          style={panelStyleFor(fabPos, viewport, mode === 'ai')}
           role="dialog"
           aria-labelledby="zb-faq-title"
           data-html2canvas-ignore="true"
@@ -306,9 +336,11 @@ const FaqFab = () => {
           <div className="zb-faq-head">
             <div>
               <div className="zb-faq-title" id="zb-faq-title">
-                Frequently Asked Questions
+                {mode === 'ai' ? 'Ask Zemen AI' : 'Frequently Asked Questions'}
               </div>
-              <div className="zb-faq-subtitle">ተደጋግመው የሚጠየቁ ጥያቄዎች</div>
+              <div className="zb-faq-subtitle">
+                {mode === 'ai' ? 'Answers from Zemen Bank policy documents' : 'ተደጋግመው የሚጠየቁ ጥያቄዎች'}
+              </div>
             </div>
             <button
               type="button"
@@ -320,85 +352,122 @@ const FaqFab = () => {
             </button>
           </div>
 
-          <div className="zb-faq-tools">
-            <input
-              type="search"
-              className="zb-faq-search"
-              placeholder="Search questions · ጥያቄ ይፈልጉ"
-              aria-label="Search questions"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {topicsPresent.length > 1 ? (
-              <div className="zb-faq-chips">
-                <button
-                  type="button"
-                  className={`zb-faq-chip${topic === 'all' ? ' is-active' : ''}`}
-                  onClick={() => setTopic('all')}
-                >
-                  All ({items.length})
-                </button>
-                {topicsPresent.map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    className={`zb-faq-chip${topic === t.key ? ' is-active' : ''}`}
-                    onClick={() => setTopic(t.key)}
-                  >
-                    {t.label} ({counts[t.key]})
-                  </button>
-                ))}
-              </div>
-            ) : null}
+          <div className="zb-faq-modes" role="tablist" aria-label="Help">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'faq'}
+              className={mode === 'faq' ? 'is-active' : ''}
+              onClick={() => setMode('faq')}
+            >
+              FAQ
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'ai'}
+              className={mode === 'ai' ? 'is-active' : ''}
+              onClick={() => setMode('ai')}
+            >
+              <span className="zb-faq-spark" aria-hidden="true">
+                ✦
+              </span>
+              Ask AI
+            </button>
           </div>
 
-          <div className="zb-faq-list">
-            {visible.length === 0 ? (
-              <div className="zb-faq-empty">
-                {trimmedQuery
-                  ? `No question matches “${trimmedQuery}”.`
-                  : 'No questions in this topic yet.'}
-                {topic !== 'all' ? (
-                  <div>
-                    <button type="button" onClick={() => setTopic('all')}>
-                      Search all topics
+          {mode === 'ai' ? (
+            <AiChat accessToken={accessToken} />
+          ) : (
+            <>
+              <div className="zb-faq-tools">
+                <input
+                  type="search"
+                  className="zb-faq-search"
+                  placeholder="Search questions · ጥያቄ ይፈልጉ"
+                  aria-label="Search questions"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                {topicsPresent.length > 1 ? (
+                  <div className="zb-faq-chips">
+                    <button
+                      type="button"
+                      className={`zb-faq-chip${topic === 'all' ? ' is-active' : ''}`}
+                      onClick={() => setTopic('all')}
+                    >
+                      All ({items.length})
                     </button>
+                    {topicsPresent.map((t) => (
+                      <button
+                        key={t.key}
+                        type="button"
+                        className={`zb-faq-chip${topic === t.key ? ' is-active' : ''}`}
+                        onClick={() => setTopic(t.key)}
+                      >
+                        {t.label} ({counts[t.key]})
+                      </button>
+                    ))}
                   </div>
                 ) : null}
               </div>
-            ) : (
-              visible.map((item) => {
-                const expanded = openId === item._id
-                return (
-                  <div key={item._id} className={`zb-faq-item${expanded ? ' is-open' : ''}`}>
-                    <button
-                      type="button"
-                      className="zb-faq-q"
-                      aria-expanded={expanded}
-                      onClick={() => setOpenId(expanded ? null : item._id)}
-                    >
-                      <span>{item.question}</span>
-                      <span className="zb-faq-chevron" aria-hidden="true">
-                        ▾
-                      </span>
-                    </button>
-                    {expanded ? (
-                      <div className="zb-faq-a">
-                        {topic === 'all' && item.topic !== 'general' ? (
-                          <span className="zb-faq-topic">{topicLabel(item.topic)}</span>
-                        ) : null}
-                        {renderRichText(item.answer, `faq-${item._id}`)}
+
+              <div className="zb-faq-list">
+                {visible.length === 0 ? (
+                  <div className="zb-faq-empty">
+                    {!items.length
+                      ? 'HR has not published any questions yet.'
+                      : trimmedQuery
+                        ? `No question matches “${trimmedQuery}”.`
+                        : 'No questions in this topic yet.'}
+                    {topic !== 'all' && items.length ? (
+                      <div>
+                        <button type="button" onClick={() => setTopic('all')}>
+                          Search all topics
+                        </button>
                       </div>
                     ) : null}
+                    <div>
+                      <button type="button" onClick={() => setMode('ai')}>
+                        Ask Zemen AI instead
+                      </button>
+                    </div>
                   </div>
-                )
-              })
-            )}
-          </div>
+                ) : (
+                  visible.map((item) => {
+                    const expanded = openId === item._id
+                    return (
+                      <div key={item._id} className={`zb-faq-item${expanded ? ' is-open' : ''}`}>
+                        <button
+                          type="button"
+                          className="zb-faq-q"
+                          aria-expanded={expanded}
+                          onClick={() => setOpenId(expanded ? null : item._id)}
+                        >
+                          <span>{item.question}</span>
+                          <span className="zb-faq-chevron" aria-hidden="true">
+                            ▾
+                          </span>
+                        </button>
+                        {expanded ? (
+                          <div className="zb-faq-a">
+                            {topic === 'all' && item.topic !== 'general' ? (
+                              <span className="zb-faq-topic">{topicLabel(item.topic)}</span>
+                            ) : null}
+                            {renderRichText(item.answer, `faq-${item._id}`)}
+                          </div>
+                        ) : null}
+                      </div>
+                    )
+                  })
+                )}
+              </div>
 
-          <div className="zb-faq-hint">
-            Tip: drag the ? button to move it anywhere on the screen.
-          </div>
+              <div className="zb-faq-hint">
+                Tip: drag the ? button to move it anywhere on the screen.
+              </div>
+            </>
+          )}
         </div>
       ) : null}
 
@@ -410,8 +479,8 @@ const FaqFab = () => {
           type="button"
           className={`zb-faq-fab${dragPos ? ' is-dragging' : ''}${isNew && !open ? ' is-new' : ''}`}
           style={{ left: fabPos.x, top: fabPos.y }}
-          title="Frequently asked questions — drag to move"
-          aria-label={open ? 'Close frequently asked questions' : 'Frequently asked questions'}
+          title="Help: FAQ and Ask AI — drag to move"
+          aria-label={open ? 'Close help' : 'Help: frequently asked questions and Ask AI'}
           aria-expanded={open}
           data-html2canvas-ignore="true"
           onPointerDown={onPointerDown}
