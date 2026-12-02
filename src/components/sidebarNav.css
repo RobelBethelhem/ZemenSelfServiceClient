@@ -1,0 +1,11 @@
+/* Sidebar badges that need to stay small.
+   .zb-nav-badge-sm  a compact badge for a group header ("Payment Request
+                     SOON"), so it fits beside the open/close arrow instead of
+                     squeezing the arrow out. */
+
+.sidebar-nav .badge.zb-nav-badge-sm {
+  margin-right: 6px;
+  padding: 0.3em 0.45em;
+  font-size: 0.56rem;
+  letter-spacing: 0.03em;
+}

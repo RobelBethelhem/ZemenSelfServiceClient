@@ -18,9 +18,11 @@ import {
   cilStar,
   cilUser,
   cilUserFemale ,
-  cilBuilding
+  cilBuilding,
+  cilWallet
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react'
+import { PAYMENT_REQUESTS, paymentRequestPath } from './views/admin/PaymentRequest/paymentRequests'
 
 
 const _nav = (userRole, { profileIsNew = false, claims = { inbox: false, waiting: 0 } } = {}) => [
@@ -66,6 +68,20 @@ const _nav = (userRole, { profileIsNew = false, claims = { inbox: false, waiting
         ? [{ component: CNavItem, name: 'Settings', to: '/admin/medical-claims/settings' }]
         : []),
     ],
+  },
+
+  // Both roles. Under development: each item opens a "coming soon" page.
+  {
+    component: CNavGroup,
+    name: 'Payment Request',
+    to: '/payment-request',
+    icon: <CIcon icon={cilWallet} customClassName="nav-icon" />,
+    badge: { color: 'warning', text: 'SOON', className: 'zb-nav-badge-sm' },
+    items: PAYMENT_REQUESTS.map((p) => ({
+      component: CNavItem,
+      name: p.title,
+      to: paymentRequestPath(p.slug),
+    })),
   },
 
   ...(userRole === 'user' ? [

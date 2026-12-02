@@ -3,6 +3,7 @@ import React from 'react'
 
 import PrivateRoute from './privateRoute'
 import { roles } from './views/admin/System_User_Management/fetchedRole'
+import { PAYMENT_REQUESTS, paymentRequestPath } from './views/admin/PaymentRequest/paymentRequests'
 
 const Dashboard = React.lazy(() => import('./views/admin/dashbord/dashbord'))
 
@@ -80,6 +81,11 @@ const ProfileAnalytics = React.lazy(() => import('./views/admin/Profile/ProfileA
 const MedicalClaimUserPage = React.lazy(() => import('./views/admin/MedicalClaim/MedicalClaimUserPage'));
 const MedicalClaimInbox = React.lazy(() => import('./views/admin/MedicalClaim/MedicalClaimInbox'));
 const MedicalClaimSettings = React.lazy(() => import('./views/admin/MedicalClaim/MedicalClaimSettings'));
+
+// --- Payment Request (under development: "coming soon" pages) ---------------
+const PaymentRequestComingSoon = React.lazy(
+  () => import('./views/admin/PaymentRequest/PaymentRequestComingSoon'),
+)
 
 // --- HRIS reporting --------------------------------------------------------
 const HrisExplorer = React.lazy(() => import('./views/admin/HrisReport/HrisExplorer'));
@@ -374,6 +380,16 @@ const routes = [
     element: MedicalClaimSettings,
     roles: ['admin']
   },
+
+  // --- Payment Request -------------------------------------------------------
+  // Marriage Allowance, Cash Indemnity, Cost Sharing, Funeral Expense — one
+  // "coming soon" page each until the real request forms are built.
+  ...PAYMENT_REQUESTS.map((p) => ({
+    path: paymentRequestPath(p.slug),
+    name: p.title,
+    element: PaymentRequestComingSoon,
+    roles: ['admin', 'user'],
+  })),
 
   // --- Frequently Asked Questions ------------------------------------------
   {
