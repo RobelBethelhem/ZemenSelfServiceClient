@@ -184,6 +184,26 @@ const AiDiagnostics = ({ accessToken, onClose }) => {
                 <span>CA file</span> {d.config.ca_file}
               </>
             ) : null}
+            <br />
+            <span>CA files</span>{' '}
+            {d.config.certificate_files && d.config.certificate_files.length
+              ? d.config.certificate_files
+                  .map((f) =>
+                    f.error
+                      ? `${f.file} (unreadable: ${f.error})`
+                      : `${f.file} (${f.names.join(', ')})`,
+                  )
+                  .join('; ')
+              : 'none in the backend certs folder'}
+            {d.config.windows_store && d.config.windows_store.source !== 'none' ? (
+              <>
+                <br />
+                <span>Windows store</span>{' '}
+                {d.config.windows_store.error
+                  ? `could not be read: ${d.config.windows_store.error}`
+                  : `${d.config.windows_store.count} certificates`}
+              </>
+            ) : null}
             {d.config.downloaded_intermediates && d.config.downloaded_intermediates.length ? (
               <>
                 <br />
