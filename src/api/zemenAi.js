@@ -39,7 +39,14 @@ export const askZemenAi = async ({ accessToken, query, history = [], signal, onE
   })
   if (!response.ok || !response.body) {
     const payload = await response.json().catch(() => ({}))
-    throw new Error(payload.message || `Zemen AI is not available right now (${response.status}).`)
+    const error = new Error(
+      payload.message || `Zemen AI is not available right now (${response.status}).`,
+    )
+    error.status = response.status
+    // Why the portal server could not reach Zemen AI (DNS, firewall,
+    // certificate, …) — shown to admins only.
+    error.detail = payload.detail || ''
+    throw error
   }
 
   const reader = response.body.getReader()

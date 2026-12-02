@@ -539,6 +539,41 @@
   color: #b02a37;
 }
 
+/* Why the portal server could not reach Zemen AI — admins only. */
+.zb-ai-detail {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--cui-body-color, #212529);
+  background: rgba(176, 42, 55, 0.08);
+}
+
+.zb-ai-retry {
+  margin-top: 6px;
+  padding: 3px 12px;
+  border: 1px solid rgba(176, 42, 55, 0.45);
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #b02a37;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zb-ai-retry:hover,
+.zb-ai-retry:focus-visible {
+  color: #fff;
+  background: #b02a37;
+}
+
+[data-coreui-theme='dark'] .zb-ai-error,
+[data-coreui-theme='dark'] .zb-ai-retry {
+  color: #ff8a8a;
+}
+
 .zb-ai-note {
   margin-top: 4px;
   font-size: 0.76rem;

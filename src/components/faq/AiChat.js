@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
+import { jwtDecode } from 'jwt-decode'
 import { askZemenAi } from '../../api/zemenAi'
 import renderRichText from '../announcement/richText'
 
@@ -54,6 +55,32 @@ const tidyMarkdown = (s) =>
     .replace(/^#{1,6}\s+(.+)$/gm, '**$1**')
     .replace(/^\s*[-*]\s+/gm, '• ')
 
+// What Zemen AI is sent as the earlier conversation: only questions that got
+// an answer, each followed by that answer. A question whose answer failed is
+// left out, so the history never holds two questions in a row.
+const historyOf = (messages) => {
+  const turns = []
+  for (let i = 0; i < messages.length - 1; i += 1) {
+    const q = messages[i]
+    const a = messages[i + 1]
+    const answer = a && a.role === 'assistant' && !a.pending && !a.error && stripThoughts(a.content)
+    if (q.role === 'user' && answer) {
+      turns.push({ role: 'user', content: q.content }, { role: 'assistant', content: answer })
+      i += 1
+    }
+  }
+  return turns.slice(-MAX_HISTORY)
+}
+
+const isAdminToken = (token) => {
+  try {
+    const roles = jwtDecode(token).roles
+    return Array.isArray(roles) ? roles.includes('admin') : roles === 'admin'
+  } catch (e) {
+    return false
+  }
+}
+
 const citationLabel = (c) => {
   if (!c) return null
   if (typeof c === 'string') return c
@@ -69,6 +96,7 @@ const AiChat = ({ accessToken }) => {
   const abortRef = useRef(null)
   const listRef = useRef(null)
   const inputRef = useRef(null)
+  const isAdmin = useMemo(() => isAdminToken(accessToken), [accessToken])
 
   useEffect(() => {
     writeStore(messages.filter((m) => !m.pending))
@@ -86,18 +114,18 @@ const AiChat = ({ accessToken }) => {
   const patch = (id, change) =>
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...change(m) } : m)))
 
-  const send = async (text) => {
+  // `base` replaces the conversation before asking — Try again passes it
+  // without the failed question and answer.
+  const send = async (text, base) => {
     const query = String(text || '').trim()
     if (!query || busy) return
 
-    const history = messages
-      .filter((m) => !m.pending && !m.error && m.content)
-      .slice(-MAX_HISTORY)
-      .map((m) => ({ role: m.role, content: stripThoughts(m.content) }))
+    const prior = base || messages
+    const history = historyOf(prior)
 
     const answerId = newId()
-    setMessages((prev) => [
-      ...prev,
+    setMessages([
+      ...prior,
       { id: newId(), role: 'user', content: query },
       { id: answerId, role: 'assistant', content: '', pending: true },
     ])
@@ -141,6 +169,7 @@ const AiChat = ({ accessToken }) => {
         pending: false,
         stopped,
         error: stopped ? '' : e.message || 'Zemen AI is not available right now.',
+        detail: stopped ? '' : (e && e.detail) || '',
       }))
     } finally {
       abortRef.current = null
@@ -152,6 +181,14 @@ const AiChat = ({ accessToken }) => {
 
   const stop = () => {
     if (abortRef.current) abortRef.current.abort()
+  }
+
+  // Ask the failed question again, in place of the failed attempt.
+  const retry = (answerId) => {
+    const at = messages.findIndex((m) => m.id === answerId)
+    const question = at > 0 ? messages[at - 1] : null
+    if (!question || question.role !== 'user') return
+    send(question.content, [...messages.slice(0, at - 1), ...messages.slice(at + 1)])
   }
 
   const clear = () => {
@@ -212,7 +249,21 @@ const AiChat = ({ accessToken }) => {
                     </div>
                   ) : null}
                   {m.stopped ? <div className="zb-ai-note">Stopped.</div> : null}
-                  {m.error ? <div className="zb-ai-error">{m.error}</div> : null}
+                  {m.error ? (
+                    <div className="zb-ai-error">
+                      <div>{m.error}</div>
+                      {isAdmin && m.detail ? (
+                        <div className="zb-ai-detail">
+                          <strong>For admins:</strong> {m.detail}
+                        </div>
+                      ) : null}
+                      {busy ? null : (
+                        <button type="button" className="zb-ai-retry" onClick={() => retry(m.id)}>
+                          Try again
+                        </button>
+                      )}
+                    </div>
+                  ) : null}
                   {m.citations && m.citations.length ? (
                     <div className="zb-ai-cites">
                       <span>Sources:</span>
