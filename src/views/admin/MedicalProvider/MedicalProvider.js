@@ -24,12 +24,22 @@ import {
   CModalFooter,
   CSpinner,
   CBadge,
+  CFormSelect,
+  CNav,
+  CNavItem,
+  CNavLink,
 } from '@coreui/react';
 import { cilCheckCircle, cilX, cilPencil, cilTrash, cilPlus, cilBuilding } from '@coreui/icons';
 import CIcon from '@coreui/icons-react';
 import { useSelector } from 'react-redux';
 import { Building2, MapPin, Phone, Hash, AlertTriangle, Info } from 'lucide-react';
 import { API_BASE } from '../../../api/base';
+import {
+  PROVIDER_LOCATION_TYPES,
+  hasStoredLocationType,
+  locationTypeLabel,
+  providerLocationType,
+} from './providerLocationType';
 
 const AnimatedFormGroup = ({ children, delay }) => {
   return (
@@ -151,13 +161,49 @@ const MedicalProvider = () => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [currentProvider, setCurrentProvider] = useState(null);
   const [validationErrors, setValidationErrors] = useState({});
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [isSavingTypes, setIsSavingTypes] = useState(false);
 
   const [formData, setFormData] = useState({
     short_code: '',
     medical_institution: '',
     location: '',
     telephone_no: '',
+    location_type: '',
   });
+
+  // Providers saved before the location type existed: shown with the type the
+  // old short-code rule gives them until an admin stores it.
+  const untypedProviders = providers.filter((p) => !hasStoredLocationType(p));
+  const visibleProviders =
+    typeFilter === 'all'
+      ? providers
+      : providers.filter((p) => providerLocationType(p) === typeFilter);
+  const countOf = (key) => providers.filter((p) => providerLocationType(p) === key).length;
+
+  const saveInferredTypes = async () => {
+    setIsSavingTypes(true);
+    try {
+      const response = await fetch(`${API_BASE}/medical-provider/bulk_location_type`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-access-token': accessToken,
+        },
+        body: JSON.stringify({
+          items: untypedProviders.map((p) => ({ id: p._id, location_type: providerLocationType(p) })),
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || 'Could not save the location types');
+      setStatus({ type: 'success', message: data.message || 'Location types saved.' });
+      fetchProviders();
+    } catch (error) {
+      setStatus({ type: 'danger', message: error.message });
+    } finally {
+      setIsSavingTypes(false);
+    }
+  };
 
   useEffect(() => {
     fetchProviders();
@@ -218,7 +264,10 @@ const MedicalProvider = () => {
     if (!formData.telephone_no || formData.telephone_no.trim() === '') {
       errors.telephone_no = 'Telephone number is required';
     }
-    
+    if (!formData.location_type) {
+      errors.location_type = 'Choose Addis Ababa or Outside Addis Ababa';
+    }
+
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -288,6 +337,9 @@ const MedicalProvider = () => {
       medical_institution: provider.medical_institution,
       location: provider.location,
       telephone_no: provider.telephone_no,
+      // Older providers open with the type the old rule gave them; saving
+      // stores it.
+      location_type: providerLocationType(provider),
     });
     setShowModal(true);
   };
@@ -330,6 +382,7 @@ const MedicalProvider = () => {
       medical_institution: '',
       location: '',
       telephone_no: '',
+      location_type: '',
     });
     setValidationErrors({});
     setIsEditMode(false);
@@ -431,6 +484,42 @@ const MedicalProvider = () => {
           )}
         </CCardHeader>
         <CCardBody className="p-4">
+          {!isFetching && providers.length > 0 && (
+            <>
+              {userRole === 'admin' && untypedProviders.length > 0 && (
+                <CAlert color="warning" className="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <AlertTriangle size={18} className="me-2" />
+                    <strong>{untypedProviders.length}</strong> provider
+                    {untypedProviders.length === 1 ? ' has' : 's have'} no saved location type yet. They
+                    are shown below with the type the old short-code rule gives them (codes 1–36 and
+                    49–51 = Addis Ababa). Correct any that are wrong with Edit, or save them all as shown.
+                  </div>
+                  <CButton color="warning" size="sm" disabled={isSavingTypes} onClick={saveInferredTypes}>
+                    {isSavingTypes ? <CSpinner size="sm" className="me-2" /> : null}
+                    Save these types
+                  </CButton>
+                </CAlert>
+              )}
+              <CNav variant="pills" className="mb-3 gap-1">
+                {[{ key: 'all', label: 'All', count: providers.length },
+                  ...PROVIDER_LOCATION_TYPES.map((t) => ({ ...t, count: countOf(t.key) }))].map((t) => (
+                  <CNavItem key={t.key}>
+                    <CNavLink
+                      href="#"
+                      active={typeFilter === t.key}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setTypeFilter(t.key);
+                      }}
+                    >
+                      {t.label} ({t.count})
+                    </CNavLink>
+                  </CNavItem>
+                ))}
+              </CNav>
+            </>
+          )}
           {isFetching ? (
             <div className="text-center py-5">
               <CSpinner color="primary" />
@@ -464,6 +553,9 @@ const MedicalProvider = () => {
                       Location
                     </CTableHeaderCell>
                     <CTableHeaderCell style={{ fontSize: '1rem' }}>
+                      Type
+                    </CTableHeaderCell>
+                    <CTableHeaderCell style={{ fontSize: '1rem' }}>
                       <Phone size={16} className="me-1" />
                       Telephone
                     </CTableHeaderCell>
@@ -475,7 +567,7 @@ const MedicalProvider = () => {
                   </CTableRow>
                 </CTableHead>
                 <CTableBody>
-                  {providers.map((provider, index) => (
+                  {visibleProviders.map((provider, index) => (
                     <motion.tr
                       key={provider._id}
                       initial={{ opacity: 0, x: -20 }}
@@ -496,6 +588,17 @@ const MedicalProvider = () => {
                       </CTableDataCell>
                       <CTableDataCell style={{ fontSize: '1rem' }}>
                         {provider.location}
+                      </CTableDataCell>
+                      <CTableDataCell>
+                        <CBadge
+                          color={providerLocationType(provider) === 'addis_ababa' ? 'success' : 'info'}
+                          className="px-2 py-1"
+                        >
+                          {locationTypeLabel(providerLocationType(provider))}
+                        </CBadge>
+                        {!hasStoredLocationType(provider) && (
+                          <div className="small text-warning mt-1">Not saved yet</div>
+                        )}
                       </CTableDataCell>
                       <CTableDataCell style={{ fontSize: '1rem' }}>
                         {provider.telephone_no}
@@ -638,6 +741,36 @@ const MedicalProvider = () => {
                   </motion.div>
                 )}
               </motion.div>
+            </AnimatedFormGroup>
+
+            <AnimatedFormGroup delay={0.35}>
+              <CFormLabel htmlFor="location_type" style={{ fontSize: '1.1rem', fontWeight: '500' }}>
+                <MapPin size={18} className="me-1" />
+                Location type <span className="text-danger">*</span>
+              </CFormLabel>
+              <CFormSelect
+                id="location_type"
+                value={formData.location_type}
+                onChange={handleInputChange}
+                className={`shadow-sm ${validationErrors.location_type ? 'is-invalid' : ''}`}
+                style={{ fontSize: '1.05rem', padding: '0.6rem' }}
+              >
+                <option value="">Choose…</option>
+                {PROVIDER_LOCATION_TYPES.map((t) => (
+                  <option key={t.key} value={t.key}>
+                    {t.label}
+                  </option>
+                ))}
+              </CFormSelect>
+              {validationErrors.location_type && (
+                <div className="invalid-feedback d-flex align-items-center">
+                  <AlertTriangle size={14} className="me-1" />
+                  {validationErrors.location_type}
+                </div>
+              )}
+              <small className="text-muted">
+                Decides which list it appears in on the employee&apos;s Medical request form.
+              </small>
             </AnimatedFormGroup>
 
             <AnimatedFormGroup delay={0.4}>

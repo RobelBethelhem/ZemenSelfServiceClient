@@ -3231,6 +3231,8 @@ import { AlertTriangle, Info, Heart, Users, Baby, Search, Building2, MapPin, Pho
 
 import { API_BASE } from '../../../api/base';
 
+import { providerLocationType } from '../MedicalProvider/providerLocationType';
+
 
 
 const InfiniteScrollText = ({ text }) => {
@@ -3408,22 +3410,14 @@ const SearchableDropdown = ({ providers, value, onChange, isLoading, error, filt
 
   // Split providers into two groups
 
-  const addisAbabaProviders = sortedProviders.filter(provider => {
+  // The admin sets each provider's location type (see MedicalProvider admin).
+  const addisAbabaProviders = sortedProviders.filter(
+    (provider) => providerLocationType(provider) === 'addis_ababa',
+  );
 
-    const codeNum = parseInt(provider.short_code);
-
-    return !isNaN(codeNum) && (codeNum >= 1 && codeNum <= 36) || codeNum == 49 || codeNum == 50 || codeNum == 51;
-  });
-
-
-
-  const outsideAddisProviders = sortedProviders.filter(provider => {
-
-    const codeNum = parseInt(provider.short_code);
-
-    return isNaN(codeNum) || codeNum < 1 || (codeNum > 36 && codeNum !== 49 && codeNum !== 50 && codeNum !== 51);
-
-  });
+  const outsideAddisProviders = sortedProviders.filter(
+    (provider) => providerLocationType(provider) === 'outside_addis',
+  );
 
 
 
@@ -4052,11 +4046,7 @@ const MedicalLetter = () => {
 
     const provider = providers.find(p => p.medical_institution === providerName);
 
-    if (!provider) return false;
-
-    const codeNum = parseInt(provider.short_code);
-
-    return !isNaN(codeNum) && codeNum >= 1 && codeNum <= 36;
+    return !!provider && providerLocationType(provider) === 'addis_ababa';
 
   };
 
