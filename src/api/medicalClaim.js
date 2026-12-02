@@ -33,6 +33,8 @@ const send = async (accessToken, method, path, body) => {
 export const fetchClaimContext = async ({ accessToken }) =>
   (await get(accessToken, '/context')).data
 export const fetchMyClaims = async ({ accessToken }) => (await get(accessToken, '/mine')).data
+// The caller's name, employee ID and department as HRIS has them.
+export const fetchClaimIdentity = async ({ accessToken }) => (await get(accessToken, '/me')).data
 export const fetchClaim = async ({ accessToken, id }) => (await get(accessToken, `/${id}`)).data
 
 export const fetchClaimQueue = async ({ accessToken, view, scope = 'pending' }) =>

@@ -322,6 +322,71 @@
 
 /* --- form ------------------------------------------------------------------------------- */
 
+/* Employee details read from HRIS — shown, not editable. */
+.zb-mc-me {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--zb-mc-line);
+  border-left: 4px solid var(--zb-mc-accent);
+  background: var(--zb-mc-soft);
+}
+
+.zb-mc-me.is-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--zb-mc-muted);
+  font-size: 0.9rem;
+}
+
+.zb-mc-me-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-me-src {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #1b7a3d;
+  background: rgba(46, 184, 92, 0.14);
+}
+
+.zb-mc-me dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1.6fr);
+  gap: 12px;
+  margin: 0;
+}
+
+.zb-mc-me dt {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-me dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--zb-mc-ink);
+  overflow-wrap: anywhere;
+}
+
+[data-coreui-theme='dark'] .zb-mc-me-src {
+  color: #7ee2a0;
+}
+
 .zb-mc-who {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -515,7 +580,8 @@
 
 @media (max-width: 767.98px) {
   .zb-mc-grid,
-  .zb-mc-who {
+  .zb-mc-who,
+  .zb-mc-me dl {
     grid-template-columns: minmax(0, 1fr);
   }
   .zb-mc-step {

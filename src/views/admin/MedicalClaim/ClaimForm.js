@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import {
   CAlert,
@@ -11,7 +11,7 @@ import {
   CRow,
   CSpinner,
 } from '@coreui/react'
-import { submitClaim } from '../../../api/medicalClaim'
+import { fetchClaimIdentity, submitClaim } from '../../../api/medicalClaim'
 import {
   ACCEPT_ATTR,
   ACCEPTED_TYPES,
@@ -30,6 +30,53 @@ import {
 
 // New claim, or amend-and-resend of a returned one (`claim` given). The
 // documents asked for follow what was ticked under "What did you pay for".
+
+// The employee's name, ID and department exactly as HRIS has them — what the
+// claim will carry. The server reads HRIS again on sending; this only shows it.
+const EmployeeCard = ({ state, onRetry }) => {
+  if (state.loading) {
+    return (
+      <div className="zb-mc-me is-loading">
+        <CSpinner size="sm" /> Reading your details from HRIS…
+      </div>
+    )
+  }
+  if (state.error) {
+    return (
+      <CAlert color={state.status === 404 ? 'danger' : 'warning'} className="d-flex gap-2">
+        <div className="flex-grow-1">{state.error}</div>
+        {state.status === 404 ? null : (
+          <CButton size="sm" color="secondary" variant="outline" onClick={onRetry}>
+            Try again
+          </CButton>
+        )}
+      </CAlert>
+    )
+  }
+  const me = state.data
+  return (
+    <section className="zb-mc-me" aria-label="Employee details from HRIS">
+      <div className="zb-mc-me-head">
+        <span>Employee</span>
+        <span className="zb-mc-me-src">From HRIS</span>
+      </div>
+      <dl>
+        <div>
+          <dt>Name</dt>
+          <dd>{me.name}</dd>
+        </div>
+        <div>
+          <dt>Employee ID</dt>
+          <dd>{me.employee_id || '—'}</dd>
+        </div>
+        <div>
+          <dt>Department</dt>
+          <dd>{me.department || '—'}</dd>
+        </div>
+      </dl>
+    </section>
+  )
+}
 
 const UploadRow = ({
   doc,
@@ -126,6 +173,26 @@ const ClaimForm = ({ accessToken, coverage, claim, onDone, onCancel }) => {
   const [fileError, setFileError] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [identity, setIdentity] = useState({ loading: true })
+
+  const loadIdentity = useCallback(async () => {
+    setIdentity({ loading: true })
+    try {
+      setIdentity({ data: await fetchClaimIdentity({ accessToken }) })
+    } catch (e) {
+      setIdentity({
+        error: e.message || 'Your details could not be read from HRIS.',
+        status: e.status,
+      })
+    }
+  }, [accessToken])
+
+  useEffect(() => {
+    loadIdentity()
+  }, [loadIdentity])
+
+  // The server refuses a claim it cannot match to an HRIS record.
+  const identityOk = !!identity.data
 
   const pct = beneficiary === 'self' ? coverage.self : coverage.family
   const amountNum = Number(String(amount).replace(/,/g, ''))
@@ -239,6 +306,8 @@ const ClaimForm = ({ accessToken, coverage, claim, onDone, onCancel }) => {
           <strong>Why it came back:</strong> {claim.last_rejection.reason}
         </CAlert>
       ) : null}
+
+      <EmployeeCard state={identity} onRetry={loadIdentity} />
 
       <CFormLabel className="fw-semibold">Who was treated?</CFormLabel>
       <div className="zb-mc-who mb-3">
@@ -374,13 +443,28 @@ const ClaimForm = ({ accessToken, coverage, claim, onDone, onCancel }) => {
         <CButton color="secondary" variant="outline" disabled={busy} onClick={onCancel}>
           Cancel
         </CButton>
-        <CButton color="danger" disabled={busy} onClick={submit}>
+        <CButton
+          color="danger"
+          disabled={busy || !identityOk}
+          title={identityOk ? undefined : 'Your HRIS details are needed to send a claim'}
+          onClick={submit}
+        >
           {busy ? <CSpinner size="sm" className="me-2" /> : null}
           {amending ? 'Send again to HR' : 'Send to HR'}
         </CButton>
       </div>
     </div>
   )
+}
+
+EmployeeCard.propTypes = {
+  state: PropTypes.shape({
+    loading: PropTypes.bool,
+    error: PropTypes.string,
+    status: PropTypes.number,
+    data: PropTypes.object,
+  }).isRequired,
+  onRetry: PropTypes.func.isRequired,
 }
 
 UploadRow.propTypes = {
