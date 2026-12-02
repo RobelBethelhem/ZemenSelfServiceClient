@@ -18,6 +18,8 @@ const STEP_LABEL = {
   dns: 'Find Zemen AI (DNS)',
   tcp: 'Open a connection',
   tls: 'Check its certificate',
+  chain: 'Download the missing CA certificate',
+  tls_again: 'Check its certificate again',
   http: 'Ask a real question',
 }
 
@@ -180,6 +182,13 @@ const AiDiagnostics = ({ accessToken, onClose }) => {
               <>
                 <br />
                 <span>CA file</span> {d.config.ca_file}
+              </>
+            ) : null}
+            {d.config.downloaded_intermediates && d.config.downloaded_intermediates.length ? (
+              <>
+                <br />
+                <span>Downloaded CA</span>{' '}
+                {d.config.downloaded_intermediates.map((c) => c.name).join(', ')}
               </>
             ) : null}
             {d.config.tls_insecure ? (
