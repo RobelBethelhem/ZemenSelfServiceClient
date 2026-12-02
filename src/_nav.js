@@ -10,6 +10,7 @@ import {
   cilDescription,
   cilDrop,
   cilLifeRing,
+  cilMedicalCross,
   cilNotes,
   cilPencil,
   cilPuzzle,
@@ -22,7 +23,7 @@ import {
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react'
 
 
-const _nav = (userRole, { profileIsNew = false } = {}) => [
+const _nav = (userRole, { profileIsNew = false, claims = { inbox: false, waiting: 0 } } = {}) => [
   {
     component: CNavItem,
     name: 'Letters',
@@ -40,6 +41,31 @@ const _nav = (userRole, { profileIsNew = false } = {}) => [
     // Blinks with a NEW badge until the employee has opened it once
     // (styles: components/profilePromo/profilePromo.css).
     ...(profileIsNew ? { badge: { color: 'danger', text: 'NEW' }, className: 'zb-nav-new' } : {}),
+  },
+
+  // Both roles. The inbox shows only for HR (admins), the assigned director and
+  // the assigned finance staff, with the number of claims waiting for them.
+  {
+    component: CNavGroup,
+    name: 'Medical Reimbursement',
+    to: '/medical-claims',
+    icon: <CIcon icon={cilMedicalCross} customClassName="nav-icon" />,
+    items: [
+      { component: CNavItem, name: 'My Claims', to: '/user/medical-claims' },
+      ...(claims.inbox
+        ? [
+            {
+              component: CNavItem,
+              name: 'Claims Inbox',
+              to: '/medical-claims/inbox',
+              ...(claims.waiting ? { badge: { color: 'danger', text: String(claims.waiting) } } : {}),
+            },
+          ]
+        : []),
+      ...(userRole === 'admin'
+        ? [{ component: CNavItem, name: 'Settings', to: '/admin/medical-claims/settings' }]
+        : []),
+    ],
   },
 
   ...(userRole === 'user' ? [

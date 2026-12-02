@@ -76,6 +76,11 @@ const FaqManager = React.lazy(() => import('./views/admin/Faq/FaqManager'));
 const MyProfile = React.lazy(() => import('./views/admin/Profile/MyProfile'));
 const ProfileAnalytics = React.lazy(() => import('./views/admin/Profile/ProfileAnalytics'));
 
+// --- Medical Reimbursement (cash-back claims) --------------------------------
+const MedicalClaimUserPage = React.lazy(() => import('./views/admin/MedicalClaim/MedicalClaimUserPage'));
+const MedicalClaimInbox = React.lazy(() => import('./views/admin/MedicalClaim/MedicalClaimInbox'));
+const MedicalClaimSettings = React.lazy(() => import('./views/admin/MedicalClaim/MedicalClaimSettings'));
+
 // --- HRIS reporting --------------------------------------------------------
 const HrisExplorer = React.lazy(() => import('./views/admin/HrisReport/HrisExplorer'));
 const HrisStandardReports = React.lazy(() => import('./views/admin/HrisReport/HrisStandardReports'));
@@ -345,6 +350,28 @@ const routes = [
     path: '/admin/profile-analytics',
     name: 'Profile Analytics',
     element: ProfileAnalytics,
+    roles: ['admin']
+  },
+
+  // --- Medical Reimbursement -------------------------------------------------
+  // The inbox is open to both roles: the backend decides who is HR, director
+  // or finance.
+  {
+    path: '/user/medical-claims',
+    name: 'Medical Reimbursement',
+    element: MedicalClaimUserPage,
+    roles: ['admin', 'user']
+  },
+  {
+    path: '/medical-claims/inbox',
+    name: 'Claims Inbox',
+    element: MedicalClaimInbox,
+    roles: ['admin', 'user']
+  },
+  {
+    path: '/admin/medical-claims/settings',
+    name: 'Medical Reimbursement Settings',
+    element: MedicalClaimSettings,
     roles: ['admin']
   },
 

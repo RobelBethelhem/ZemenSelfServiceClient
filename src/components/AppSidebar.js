@@ -20,6 +20,7 @@ import { logo } from 'src/assets/brand/logo'
 // sidebar nav config
 import _nav  from '../_nav'
 import { useProfileIsNew } from './ProfilePromo'
+import { claimNavFor, useClaimContext } from '../views/admin/MedicalClaim/claimContext'
 
 const AppSidebar = () => {
   const dispatch = useDispatch()
@@ -29,7 +30,10 @@ const AppSidebar = () => {
   // My Profile blinks with a NEW badge until this employee has opened it once.
   const profileIsNew = useProfileIsNew()
 
-  const navigation = _nav(userRole, { profileIsNew })
+  // Medical Reimbursement inbox link + waiting count for HR, director, finance.
+  const claims = claimNavFor(useClaimContext())
+
+  const navigation = _nav(userRole, { profileIsNew, claims })
 
   return (
     <CSidebar

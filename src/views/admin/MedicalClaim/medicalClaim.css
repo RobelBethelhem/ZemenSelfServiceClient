@@ -1,0 +1,524 @@
+/* ==========================================================================
+   Medical Reimbursement
+   --------------------------------------------------------------------------
+   Same red accent as My Profile and the help button; surfaces from CoreUI's
+   variables so light and dark mode both work.
+   ========================================================================== */
+
+.zb-mc {
+  --zb-mc-accent: #d32f2f;
+  --zb-mc-accent-rgb: 211, 47, 47;
+  --zb-mc-line: var(--cui-border-color, #dbdfe6);
+  --zb-mc-soft: var(--cui-tertiary-bg, #f3f4f7);
+  --zb-mc-muted: var(--cui-secondary-color, #6b7785);
+  --zb-mc-ink: var(--cui-emphasis-color, #080a0c);
+  --zb-mc-surface: var(--cui-card-bg, var(--cui-body-bg, #fff));
+}
+
+[data-coreui-theme='dark'] .zb-mc {
+  --zb-mc-accent: #ff6f6c;
+  --zb-mc-accent-rgb: 255, 111, 108;
+}
+
+/* --- hero -------------------------------------------------------------------- */
+
+.zb-mc-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  color: #fff;
+  background:
+    radial-gradient(420px 180px at 100% 0%, rgba(255, 255, 255, 0.18), transparent 70%),
+    linear-gradient(120deg, #3b0a0f 0%, #8e1b22 40%, #d32f2f 78%, #ff6b5a 100%);
+}
+
+.zb-mc-hero h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.zb-mc-hero p {
+  margin: 6px 0 0;
+  max-width: 640px;
+  opacity: 0.92;
+}
+
+.zb-mc-hero .zb-mc-rates {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.zb-mc-rate {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 0.86rem;
+}
+
+.zb-mc-rate strong {
+  font-size: 1.05rem;
+}
+
+.zb-mc-hero .btn-light {
+  font-weight: 600;
+  color: #b71c1c;
+}
+
+/* --- step tracker ------------------------------------------------------------------ */
+
+.zb-mc-steps {
+  display: flex;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.zb-mc-step {
+  position: relative;
+  flex: 1 1 0;
+  padding-top: 28px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-step::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--zb-mc-line);
+}
+
+.zb-mc-step:first-child::before {
+  left: 50%;
+}
+
+.zb-mc-step:last-child::before {
+  right: 50%;
+}
+
+.zb-mc-step::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: calc(50% - 8px);
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 3px solid var(--zb-mc-surface);
+  background: var(--zb-mc-line);
+  box-shadow: 0 0 0 1px var(--zb-mc-line);
+}
+
+.zb-mc-step.is-done {
+  color: var(--zb-mc-ink);
+}
+
+.zb-mc-step.is-done::before,
+.zb-mc-step.is-done::after {
+  background: #2eb85c;
+}
+
+.zb-mc-step.is-done::after {
+  box-shadow: 0 0 0 1px #2eb85c;
+}
+
+.zb-mc-step.is-current {
+  color: var(--zb-mc-ink);
+  font-weight: 600;
+}
+
+/* In progress is blue so it never reads as "returned" (red). */
+.zb-mc-step.is-current::after {
+  background: #3399ff;
+  box-shadow: 0 0 0 4px rgba(51, 153, 255, 0.2);
+}
+
+.zb-mc-step.is-returned::after {
+  background: #e55353;
+  box-shadow: 0 0 0 4px rgba(229, 83, 83, 0.2);
+}
+
+/* --- detail -------------------------------------------------------------------------- */
+
+.zb-mc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.zb-mc-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--zb-mc-line);
+  background: var(--zb-mc-surface);
+}
+
+.zb-mc-box h3 {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-kv {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.zb-mc-kv dt {
+  font-weight: 400;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-kv dd {
+  margin: 0;
+  color: var(--zb-mc-ink);
+  overflow-wrap: anywhere;
+}
+
+.zb-mc-amount {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--zb-mc-ink);
+}
+
+.zb-mc-amount small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zb-mc-doc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--zb-mc-soft);
+  font-size: 0.86rem;
+}
+
+.zb-mc-doc-icon {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--zb-mc-accent);
+}
+
+.zb-mc-doc-icon.is-image {
+  background: #3399ff;
+}
+
+.zb-mc-doc-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.zb-mc-doc-name div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--zb-mc-ink);
+}
+
+.zb-mc-doc-name small {
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zb-mc-event {
+  position: relative;
+  padding: 0 0 14px 22px;
+  font-size: 0.86rem;
+}
+
+.zb-mc-event::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 16px;
+  bottom: 0;
+  width: 2px;
+  background: var(--zb-mc-line);
+}
+
+.zb-mc-event:last-child::before {
+  display: none;
+}
+
+.zb-mc-event::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--zb-mc-line);
+}
+
+.zb-mc-event.is-approved::after,
+.zb-mc-event.is-paid::after {
+  background: #2eb85c;
+}
+
+.zb-mc-event.is-rejected::after {
+  background: #e55353;
+}
+
+.zb-mc-event.is-submitted::after,
+.zb-mc-event.is-resubmitted::after {
+  background: var(--zb-mc-accent);
+}
+
+.zb-mc-event-when {
+  font-size: 0.76rem;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-event-note {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--zb-mc-soft);
+  font-style: italic;
+}
+
+/* --- form ------------------------------------------------------------------------------- */
+
+.zb-mc-who {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.zb-mc-who label,
+.zb-mc-services label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--zb-mc-line);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
+}
+
+.zb-mc-who label.is-on,
+.zb-mc-services label.is-on {
+  border-color: var(--zb-mc-accent);
+  background: rgba(var(--zb-mc-accent-rgb), 0.06);
+}
+
+.zb-mc-who small {
+  display: block;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-services {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.zb-mc-refund {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(46, 184, 92, 0.1);
+  font-size: 0.9rem;
+}
+
+.zb-mc-refund strong {
+  font-size: 1.15rem;
+}
+
+.zb-mc-uploads {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zb-mc-upload {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--zb-mc-line);
+}
+
+.zb-mc-upload.is-missing {
+  border-color: #e55353;
+  background: rgba(229, 83, 83, 0.05);
+}
+
+.zb-mc-upload.is-ok {
+  border-style: solid;
+  border-color: rgba(46, 184, 92, 0.6);
+}
+
+.zb-mc-upload-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zb-mc-upload-head strong {
+  color: var(--zb-mc-ink);
+}
+
+.zb-mc-upload-head small {
+  display: block;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-chip-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.zb-mc-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: var(--zb-mc-soft);
+  border: 1px solid var(--zb-mc-line);
+}
+
+.zb-mc-file.is-removed {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.zb-mc-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+.zb-mc-file button {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--zb-mc-muted);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zb-mc-file button:hover {
+  background: rgba(var(--zb-mc-accent-rgb), 0.12);
+  color: var(--zb-mc-accent);
+}
+
+/* --- lists ------------------------------------------------------------------------------- */
+
+.zb-mc-table td,
+.zb-mc-table th {
+  vertical-align: middle;
+}
+
+.zb-mc-table .is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.zb-mc-table tbody tr {
+  cursor: pointer;
+}
+
+.zb-mc-ref {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--zb-mc-ink);
+}
+
+.zb-mc-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-empty {
+  padding: 36px 12px;
+  text-align: center;
+  color: var(--zb-mc-muted);
+}
+
+.zb-mc-preview {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  border: 0;
+  border-radius: 8px;
+  background: var(--zb-mc-soft);
+}
+
+.zb-mc-preview-img {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+
+@media (max-width: 767.98px) {
+  .zb-mc-grid,
+  .zb-mc-who {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zb-mc-step {
+    font-size: 0.7rem;
+  }
+}
