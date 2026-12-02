@@ -671,6 +671,212 @@
   cursor: pointer;
 }
 
+/* The footer text takes the room left by the buttons. */
+.zb-ai-foot span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.zb-ai-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.zb-ai-detail code {
+  display: block;
+  margin-top: 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.7rem;
+  color: inherit;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* --- Connection check (admins) ------------------------------------------ */
+
+.zb-ai-diag {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px 14px;
+  font-size: 0.8rem;
+}
+
+.zb-ai-diag-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.zb-ai-diag-head strong {
+  font-size: 0.92rem;
+}
+
+.zb-ai-diag-head button {
+  margin-left: 4px;
+  padding: 2px 10px;
+  border: 1px solid var(--cui-border-color, #dbdfe6);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--cui-body-color, #212529);
+  background: transparent;
+  cursor: pointer;
+}
+
+.zb-ai-diag-head button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.zb-ai-diag-wait {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0;
+  color: var(--cui-secondary-color, #6c757d);
+}
+
+.zb-ai-diag-verdict {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 4px solid;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.zb-ai-diag-verdict-title {
+  margin-bottom: 2px;
+  font-weight: 700;
+}
+
+.zb-ai-diag-verdict.is-ok {
+  border-color: #2eb85c;
+  background: rgba(46, 184, 92, 0.1);
+}
+
+.zb-ai-diag-verdict.is-warn {
+  border-color: #f9b115;
+  background: rgba(249, 177, 21, 0.12);
+}
+
+.zb-ai-diag-verdict.is-bad {
+  border-color: #e55353;
+  background: rgba(229, 83, 83, 0.1);
+}
+
+.zb-ai-diag-steps {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.zb-ai-diag-step {
+  display: flex;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--cui-border-color, #dbdfe6);
+}
+
+.zb-ai-diag-mark {
+  flex: 0 0 20px;
+  height: 20px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.zb-ai-diag-step.is-ok .zb-ai-diag-mark {
+  background: #2eb85c;
+}
+
+.zb-ai-diag-step.is-bad .zb-ai-diag-mark {
+  background: #e55353;
+}
+
+.zb-ai-diag-step-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.zb-ai-diag-step-title {
+  font-weight: 600;
+}
+
+.zb-ai-diag-step-title small {
+  font-weight: 400;
+  color: var(--cui-secondary-color, #6c757d);
+}
+
+.zb-ai-diag-step code,
+.zb-ai-diag-step pre {
+  display: block;
+  margin: 4px 0 0;
+  padding: 5px 7px;
+  border-radius: 6px;
+  max-height: 140px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.7rem;
+  color: inherit;
+  background: var(--cui-tertiary-bg, #f3f4f7);
+}
+
+.zb-ai-diag-kv {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.zb-ai-diag-kv span {
+  display: inline-block;
+  min-width: 86px;
+  color: var(--cui-secondary-color, #6c757d);
+}
+
+.zb-ai-diag-section {
+  margin: 12px 0 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cui-secondary-color, #6c757d);
+}
+
+.zb-ai-diag-note {
+  margin-top: 2px;
+  font-style: italic;
+  color: var(--cui-secondary-color, #6c757d);
+}
+
+.zb-ai-diag-failures {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zb-ai-diag-failures li {
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--cui-border-color, #dbdfe6);
+  overflow-wrap: anywhere;
+}
+
+.zb-ai-diag-failures small {
+  color: var(--cui-secondary-color, #6c757d);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .zb-ai-typing span {
     animation: none;

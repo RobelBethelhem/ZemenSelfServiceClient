@@ -180,8 +180,14 @@ const ClaimForm = ({ accessToken, coverage, claim, onDone, onCancel }) => {
     try {
       setIdentity({ data: await fetchClaimIdentity({ accessToken }) })
     } catch (e) {
+      // The current backend answers /me with 200, 404 or 503. A 400 ("A valid
+      // claim id is required") means the server is still running the version
+      // before /me existed, which routes "me" to /:id.
       setIdentity({
-        error: e.message || 'Your details could not be read from HRIS.',
+        error:
+          e.status === 400
+            ? 'The portal server has not been restarted since the last update, so your HRIS details cannot be read yet. Please ask IT to restart the portal backend, then try again.'
+            : e.message || 'Your details could not be read from HRIS.',
         status: e.status,
       })
     }

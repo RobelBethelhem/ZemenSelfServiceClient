@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { jwtDecode } from 'jwt-decode'
 import { askZemenAi } from '../../api/zemenAi'
+import AiDiagnostics from './AiDiagnostics'
 import renderRichText from '../announcement/richText'
 
 // The "Ask AI" side of the help panel: a chat with Zemen AI. The conversation
@@ -81,6 +82,18 @@ const isAdminToken = (token) => {
   }
 }
 
+const SOURCE_LABEL = {
+  'portal-server': 'the portal server (Zemen AI never answered)',
+  'zemen-ai': 'the Zemen AI server',
+}
+
+// The raw thing that failed: Zemen AI's status and body, or the error code.
+const upstreamText = (u) => {
+  if (!u) return ''
+  if (u.status) return `HTTP ${u.status}${u.body ? `\n${String(u.body).slice(0, 500)}` : ''}`
+  return [u.stage, u.code, u.message].filter(Boolean).join(' · ')
+}
+
 const citationLabel = (c) => {
   if (!c) return null
   if (typeof c === 'string') return c
@@ -93,6 +106,7 @@ const AiChat = ({ accessToken }) => {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
+  const [checking, setChecking] = useState(false) // admin connection check open
   const abortRef = useRef(null)
   const listRef = useRef(null)
   const inputRef = useRef(null)
@@ -170,6 +184,9 @@ const AiChat = ({ accessToken }) => {
         stopped,
         error: stopped ? '' : e.message || 'Zemen AI is not available right now.',
         detail: stopped ? '' : (e && e.detail) || '',
+        source: stopped ? '' : (e && e.source) || '',
+        upstream: stopped ? '' : upstreamText(e && e.upstream),
+        outdated: !stopped && !!(e && e.outdated),
       }))
     } finally {
       abortRef.current = null
@@ -201,6 +218,14 @@ const AiChat = ({ accessToken }) => {
       e.preventDefault()
       send(input)
     }
+  }
+
+  if (checking && isAdmin) {
+    return (
+      <div className="zb-ai">
+        <AiDiagnostics accessToken={accessToken} onClose={() => setChecking(false)} />
+      </div>
+    )
   }
 
   return (
@@ -252,15 +277,42 @@ const AiChat = ({ accessToken }) => {
                   {m.error ? (
                     <div className="zb-ai-error">
                       <div>{m.error}</div>
-                      {isAdmin && m.detail ? (
+                      {isAdmin && (m.detail || m.source || m.outdated) ? (
                         <div className="zb-ai-detail">
-                          <strong>For admins:</strong> {m.detail}
+                          <strong>For admins:</strong>{' '}
+                          {m.outdated ? (
+                            <>
+                              this error came from the portal backend&apos;s previous version, which
+                              is still running. Restart the backend site in IIS, then try again.
+                            </>
+                          ) : (
+                            <>
+                              {m.source ? (
+                                <div>
+                                  <strong>From:</strong> {SOURCE_LABEL[m.source] || m.source}
+                                </div>
+                              ) : null}
+                              {m.detail ? <div>{m.detail}</div> : null}
+                              {m.upstream ? <code>{m.upstream}</code> : null}
+                            </>
+                          )}
                         </div>
                       ) : null}
                       {busy ? null : (
-                        <button type="button" className="zb-ai-retry" onClick={() => retry(m.id)}>
-                          Try again
-                        </button>
+                        <span className="zb-ai-error-actions">
+                          <button type="button" className="zb-ai-retry" onClick={() => retry(m.id)}>
+                            Try again
+                          </button>
+                          {isAdmin ? (
+                            <button
+                              type="button"
+                              className="zb-ai-retry"
+                              onClick={() => setChecking(true)}
+                            >
+                              Connection check
+                            </button>
+                          ) : null}
+                        </span>
                       )}
                     </div>
                   ) : null}
@@ -310,6 +362,11 @@ const AiChat = ({ accessToken }) => {
       </div>
       <div className="zb-ai-foot">
         <span>Zemen AI can make mistakes — check important answers with HR.</span>
+        {isAdmin ? (
+          <button type="button" onClick={() => setChecking(true)} disabled={busy}>
+            Connection check
+          </button>
+        ) : null}
         {messages.length ? (
           <button type="button" onClick={clear} disabled={busy}>
             New chat

@@ -30,6 +30,26 @@ const parseBlock = (block) => {
 // Calls onEvent(event, data) for each event as it streams in: citations,
 // status, tier, token, done (and error, from the backend). Resolves when the
 // stream ends; rejects with a readable message when the request fails.
+// Admins: step-by-step check from the portal server to Zemen AI (DNS, TCP,
+// certificate, one real question), which commit is running, recent failures.
+export const diagnoseZemenAi = async ({ accessToken }) => {
+  const response = await fetch(`${API_BASE}/ai/diagnose`, {
+    method: 'GET',
+    headers: { 'x-access-token': accessToken },
+  })
+  const payload = await response.json().catch(() => null)
+  if (response.status === 404 && !payload) {
+    // Express's "Cannot GET" page: the route does not exist yet.
+    const error = new Error('outdated')
+    error.outdated = true
+    throw error
+  }
+  if (!response.ok || !payload || payload.error) {
+    throw new Error((payload && payload.message) || `The check failed (${response.status}).`)
+  }
+  return payload.data
+}
+
 export const askZemenAi = async ({ accessToken, query, history = [], signal, onEvent }) => {
   const response = await fetch(`${API_BASE}/ai/chat`, {
     method: 'POST',
@@ -46,6 +66,13 @@ export const askZemenAi = async ({ accessToken, query, history = [], signal, onE
     // Why the portal server could not reach Zemen AI (DNS, firewall,
     // certificate, …) — shown to admins only.
     error.detail = payload.detail || ''
+    // 'portal-server' (Zemen AI never answered) or 'zemen-ai' (it answered
+    // with an error), plus the raw error code or Zemen AI's status and body.
+    error.source = payload.source || ''
+    error.upstream = payload.upstream || null
+    // The current backend stamps every 502 with `relay`; a 502 message
+    // without it came from the backend version before this update.
+    error.outdated = response.status === 502 && !!payload.message && !payload.relay
     throw error
   }
 
