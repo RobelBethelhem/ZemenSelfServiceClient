@@ -1,0 +1,222 @@
+/* FAQ & Ask AI analytics (admin). Builds on ../Profile/analytics.css (zb-pa-*)
+   for tiles, bars and the daily chart; only the parts that page lacks live here. */
+
+.zb-fa .zb-pa-card-head .zb-pa-seg button {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+/* Department and position names run long: give them more room than the
+   profile page's section names need. */
+.zb-fa .zb-pa-bar-row {
+  grid-template-columns: minmax(140px, 280px) minmax(0, 1fr) minmax(92px, auto);
+}
+
+.zb-fa .zb-pa-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zb-fa-pickable {
+  cursor: pointer;
+}
+
+.zb-fa-query {
+  max-width: 280px;
+  overflow-wrap: anywhere;
+}
+
+.zb-fa-nomatch {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: var(--zb-pa-accent);
+  border: 1px solid currentColor;
+}
+
+/* --- most-read answers ----------------------------------------------------- */
+
+.zb-fa-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: zb-fa-item;
+}
+
+.zb-fa-items li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 0.88rem;
+  color: var(--zb-pa-ink);
+  counter-increment: zb-fa-item;
+}
+
+.zb-fa-items li + li {
+  border-top: 1px solid var(--zb-pa-line);
+}
+
+.zb-fa-item-q::before {
+  content: counter(zb-fa-item) '.';
+  display: inline-block;
+  min-width: 1.6em;
+  color: var(--zb-pa-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.zb-fa-item-q small {
+  display: block;
+  padding-left: 1.6em;
+  font-size: 0.74rem;
+  color: var(--zb-pa-muted);
+}
+
+.zb-fa-item-n {
+  flex: 0 0 auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.zb-fa-item-n small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--zb-pa-muted);
+}
+
+/* --- Ask AI conversations ------------------------------------------------ */
+
+.zb-fa-conv {
+  padding: 14px 16px;
+  border: 1px solid var(--zb-pa-line);
+  border-radius: 12px;
+}
+
+.zb-fa-conv + .zb-fa-conv {
+  margin-top: 12px;
+}
+
+.zb-fa-conv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.zb-fa-conv-when {
+  text-align: right;
+  font-size: 0.82rem;
+  color: var(--zb-pa-ink);
+}
+
+.zb-fa-conv-when small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--zb-pa-muted);
+}
+
+.zb-fa-turns {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zb-fa-turn + .zb-fa-turn {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--zb-pa-line);
+}
+
+.zb-fa-q,
+.zb-fa-a {
+  display: flex;
+  gap: 10px;
+}
+
+.zb-fa-a {
+  margin-top: 8px;
+}
+
+.zb-fa-who {
+  flex: 0 0 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--zb-pa-ink);
+  background: var(--zb-pa-soft);
+  border: 1px solid var(--zb-pa-line);
+}
+
+.zb-fa-who.is-ai {
+  color: #fff;
+  background: var(--zb-pa-mark);
+  border-color: transparent;
+}
+
+.zb-fa-q-text {
+  font-weight: 600;
+  color: var(--zb-pa-ink);
+  overflow-wrap: anywhere;
+}
+
+.zb-fa-a-text {
+  font-size: 0.88rem;
+  color: var(--zb-pa-ink);
+  overflow-wrap: anywhere;
+}
+
+.zb-fa-a-text p {
+  margin: 0 0 0.45rem;
+}
+
+.zb-fa-a-text p:last-child {
+  margin-bottom: 0;
+}
+
+.zb-fa-a-text.is-clipped {
+  max-height: 9.5em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.zb-fa-meta {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--zb-pa-muted);
+}
+
+.zb-fa-status {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  border: 1px solid currentColor;
+}
+
+.zb-fa-status.is-failed {
+  color: var(--zb-pa-accent);
+}
+
+.zb-fa-status.is-stopped {
+  color: var(--zb-pa-muted);
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+  .zb-fa .zb-pa-bar-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

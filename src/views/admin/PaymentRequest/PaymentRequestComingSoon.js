@@ -44,7 +44,7 @@ const PaymentRequestComingSoon = () => {
         </p>
       </section>
 
-      <h2 className="zb-pr-list-title">Payment requests on the way</h2>
+      <h2 className="zb-pr-list-title">Payment requests</h2>
       <div className="zb-pr-list">
         {PAYMENT_REQUESTS.map((p) => {
           const isCurrent = p.slug === current.slug
@@ -62,7 +62,7 @@ const PaymentRequestComingSoon = () => {
                 <strong>{p.title}</strong>
                 <small>{p.summary}</small>
               </span>
-              <span className="zb-pr-card-tag">Soon</span>
+              <span className="zb-pr-card-tag">{p.live ? 'Open' : 'Soon'}</span>
             </Link>
           )
         })}

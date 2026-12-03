@@ -8,8 +8,11 @@ import renderRichText from '../announcement/richText'
 // The "Ask AI" side of the help panel: a chat with Zemen AI. The conversation
 // is kept for this browser session (sessionStorage), so closing the panel or
 // changing page does not lose it; signing out of the browser session does.
+// The portal backend keeps each question and answer for FAQ Analytics, grouped
+// by a chat id that "New chat" renews; the panel says so.
 
 const STORE_KEY = 'zbss.ai.chat'
+const SESSION_KEY = 'zbss.ai.session'
 const MAX_HISTORY = 12
 
 const SUGGESTIONS = [
@@ -35,6 +38,28 @@ const writeStore = (messages) => {
   } catch (e) {
     /* storage full or blocked — the chat just won't survive a reload */
   }
+}
+
+const makeSessionId = () => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
+
+const startSession = () => {
+  const id = makeSessionId()
+  try {
+    window.sessionStorage.setItem(SESSION_KEY, id)
+  } catch (e) {
+    /* blocked storage: a new id per page load is fine */
+  }
+  return id
+}
+
+const readSession = () => {
+  try {
+    const id = window.sessionStorage.getItem(SESSION_KEY)
+    if (id && /^[A-Za-z0-9_-]{8,64}$/.test(id)) return id
+  } catch (e) {
+    /* fall through */
+  }
+  return startSession()
 }
 
 let seq = 0
@@ -107,6 +132,8 @@ const AiChat = ({ accessToken }) => {
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const [checking, setChecking] = useState(false) // admin connection check open
+  const sessionRef = useRef(null)
+  if (sessionRef.current === null) sessionRef.current = readSession()
   const abortRef = useRef(null)
   const listRef = useRef(null)
   const inputRef = useRef(null)
@@ -154,6 +181,7 @@ const AiChat = ({ accessToken }) => {
         accessToken,
         query,
         history,
+        sessionId: sessionRef.current,
         signal: controller.signal,
         onEvent: (event, data) => {
           if (event === 'token' && typeof data === 'string') {
@@ -211,6 +239,7 @@ const AiChat = ({ accessToken }) => {
   const clear = () => {
     stop()
     setMessages([])
+    sessionRef.current = startSession()
   }
 
   const onKeyDown = (e) => {
@@ -361,7 +390,10 @@ const AiChat = ({ accessToken }) => {
         )}
       </div>
       <div className="zb-ai-foot">
-        <span>Zemen AI can make mistakes — check important answers with HR.</span>
+        <span>
+          Zemen AI can make mistakes — check important answers with HR. Questions and answers are
+          saved to improve this help.
+        </span>
         {isAdmin ? (
           <button type="button" onClick={() => setChecking(true)} disabled={busy}>
             Connection check

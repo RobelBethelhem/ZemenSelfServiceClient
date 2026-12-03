@@ -21,6 +21,7 @@ import { logo } from 'src/assets/brand/logo'
 import _nav  from '../_nav'
 import { useProfileIsNew } from './ProfilePromo'
 import { claimNavFor, useClaimContext } from '../views/admin/MedicalClaim/claimContext'
+import { maNavFor, useMaContext } from '../views/admin/MarriageAllowance/maContext'
 
 const AppSidebar = () => {
   const dispatch = useDispatch()
@@ -32,8 +33,10 @@ const AppSidebar = () => {
 
   // Medical Reimbursement inbox link + waiting count for HR, director, finance.
   const claims = claimNavFor(useClaimContext())
+  // Marriage allowance inbox link + waiting count for HR, approvers, finance.
+  const marriage = maNavFor(useMaContext())
 
-  const navigation = _nav(userRole, { profileIsNew, claims })
+  const navigation = _nav(userRole, { profileIsNew, claims, marriage })
 
   return (
     <CSidebar

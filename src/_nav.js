@@ -19,13 +19,21 @@ import {
   cilUser,
   cilUserFemale ,
   cilBuilding,
-  cilWallet
+  cilWallet,
+  cilBarChart
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react'
 import { PAYMENT_REQUESTS, paymentRequestPath } from './views/admin/PaymentRequest/paymentRequests'
 
 
-const _nav = (userRole, { profileIsNew = false, claims = { inbox: false, waiting: 0 } } = {}) => [
+const _nav = (
+  userRole,
+  {
+    profileIsNew = false,
+    claims = { inbox: false, waiting: 0 },
+    marriage = { inbox: false, waiting: 0 },
+  } = {},
+) => [
   {
     component: CNavItem,
     name: 'Letters',
@@ -70,18 +78,48 @@ const _nav = (userRole, { profileIsNew = false, claims = { inbox: false, waiting
     ],
   },
 
-  // Both roles. Under development: each item opens a "coming soon" page.
+  // Both roles. Marriage Allowance is live (its inbox shows for HR, the
+  // approvers and finance staff, with the number waiting); the others still
+  // open a "coming soon" page.
   {
     component: CNavGroup,
     name: 'Payment Request',
     to: '/payment-request',
     icon: <CIcon icon={cilWallet} customClassName="nav-icon" />,
-    badge: { color: 'warning', text: 'SOON', className: 'zb-nav-badge-sm' },
-    items: PAYMENT_REQUESTS.map((p) => ({
-      component: CNavItem,
-      name: p.title,
-      to: paymentRequestPath(p.slug),
-    })),
+    items: [
+      ...PAYMENT_REQUESTS.filter((p) => p.live).map((p) => ({
+        component: CNavItem,
+        name: p.title,
+        to: paymentRequestPath(p.slug),
+      })),
+      ...(marriage.inbox
+        ? [
+            {
+              component: CNavItem,
+              name: 'Marriage Inbox',
+              to: `${paymentRequestPath('marriage-allowance')}/inbox`,
+              ...(marriage.waiting
+                ? { badge: { color: 'danger', text: String(marriage.waiting) } }
+                : {}),
+            },
+          ]
+        : []),
+      ...(userRole === 'admin'
+        ? [
+            {
+              component: CNavItem,
+              name: 'Marriage Settings',
+              to: '/admin/payment-request/marriage-allowance/settings',
+            },
+          ]
+        : []),
+      ...PAYMENT_REQUESTS.filter((p) => !p.live).map((p) => ({
+        component: CNavItem,
+        name: p.title,
+        to: paymentRequestPath(p.slug),
+        badge: { color: 'warning', text: 'SOON', className: 'zb-nav-badge-sm' },
+      })),
+    ],
   },
 
   ...(userRole === 'user' ? [
@@ -450,6 +488,13 @@ const _nav = (userRole, { profileIsNew = false, claims = { inbox: false, waiting
     name: 'Profile Analytics',
     to: '/admin/profile-analytics',
     icon: <CIcon icon={cilChartPie} customClassName="nav-icon" />,
+  },
+
+  {
+    component: CNavItem,
+    name: 'FAQ Analytics',
+    to: '/admin/faq-analytics',
+    icon: <CIcon icon={cilBarChart} customClassName="nav-icon" />,
   },
 
   {

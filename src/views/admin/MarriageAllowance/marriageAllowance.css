@@ -1,0 +1,250 @@
+/* ==========================================================================
+   Marriage Allowance — builds on the Medical Reimbursement styles
+   (../MedicalClaim/medicalClaim.css, class prefix zb-mc-); only what is new
+   lives here.
+   ========================================================================== */
+
+/* --- HRIS card with five fields --------------------------------------------- */
+
+.zb-ma .zb-mc-me dl {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* --- eligibility -------------------------------------------------------------- */
+
+.zb-ma-elig {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.zb-ma-elig-count {
+  flex: 0 0 auto;
+  min-width: 74px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  text-align: center;
+  line-height: 1.1;
+  background: rgba(var(--cui-warning-rgb, 249, 177, 21), 0.18);
+}
+
+.zb-ma-elig-count strong {
+  display: block;
+  font-size: 1.6rem;
+}
+
+.zb-ma-elig-count small {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.zb-ma-elig.is-ok .zb-ma-elig-count {
+  background: rgba(var(--cui-success-rgb, 46, 184, 92), 0.16);
+}
+
+.zb-ma-schedule {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--cui-warning-rgb, 249, 177, 21), 0.6);
+  background: rgba(var(--cui-warning-rgb, 249, 177, 21), 0.1);
+}
+
+.zb-ma-schedule h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.zb-ma-cert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.zb-ma-flag {
+  font-size: 0.85rem;
+}
+
+/* --- the letter (A4, 96 dpi: 794 x 1123 px) --------------------------------- */
+
+.zb-ma-letter-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zb-ma-letter-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.zb-ma-letter-tools .form-switch {
+  margin: 0 0 0 8px;
+}
+
+.zb-ma-letter-scroll {
+  overflow: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--cui-tertiary-bg, #eceff3);
+}
+
+.zb-ma-letter {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #fff;
+  color: #000;
+  font-family: Calibri, Carlito, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.zb-ma-letter * {
+  color: inherit;
+}
+
+.zb-ma-letter-rule {
+  position: absolute;
+  top: 30px;
+  bottom: 30px;
+  left: 30px;
+  width: 4px;
+  background: red;
+}
+
+.zb-ma-letter-watermark {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-position: 33% 40%;
+  background-size: 150%;
+  opacity: 0.07;
+  pointer-events: none;
+  transform: rotate(-1deg);
+}
+
+.zb-ma-letter-logo {
+  position: absolute;
+  top: 60px;
+  left: 50px;
+  width: 180px;
+  height: auto;
+}
+
+.zb-ma-letter-ref {
+  position: absolute;
+  top: 92px;
+  right: 60px;
+  font-weight: 700;
+}
+
+.zb-ma-letter-body {
+  position: absolute;
+  top: 200px;
+  left: 76px;
+  right: 64px;
+}
+
+.zb-ma-memo {
+  border-collapse: collapse;
+  margin-bottom: 40px;
+}
+
+.zb-ma-memo th,
+.zb-ma-memo td {
+  padding: 7px 0;
+  vertical-align: top;
+  text-align: left;
+}
+
+.zb-ma-memo th {
+  width: 92px;
+  font-weight: 700;
+}
+
+/* Beside "From", sized so the lines above and below keep their spacing. */
+.zb-ma-letter-sign {
+  display: inline-block;
+  width: 150px;
+  height: auto;
+  margin: -58px 0 -58px 14px;
+  vertical-align: middle;
+}
+
+.zb-ma-letter-subject {
+  text-decoration: underline;
+}
+
+.zb-ma-letter-text {
+  margin: 0 0 28px;
+  text-align: justify;
+  line-height: 1.9;
+}
+
+.zb-ma-letter-regards {
+  margin: 0 0 40px;
+}
+
+.zb-ma-letter-attach-item {
+  margin: 4px 0 0 40px;
+}
+
+.zb-ma-letter-footer {
+  position: absolute;
+  left: 45px;
+  bottom: 20px;
+  font-size: 11px;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.zb-ma-letter-footer .is-red {
+  color: red;
+  font-weight: 700;
+}
+
+.zb-ma-letter-social {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 10px;
+}
+
+.zb-ma-letter-social img {
+  width: 120px;
+  height: auto;
+}
+
+.zb-ma-letter-bool {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 150px;
+  height: auto;
+}
+
+/* --- settings --------------------------------------------------------------- */
+
+.zb-ma-rule {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.2fr) minmax(130px, 1fr) minmax(90px, 0.7fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 576px) {
+  .zb-ma-rule {
+    grid-template-columns: 1fr 1fr;
+  }
+}

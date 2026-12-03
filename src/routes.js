@@ -82,10 +82,22 @@ const MedicalClaimUserPage = React.lazy(() => import('./views/admin/MedicalClaim
 const MedicalClaimInbox = React.lazy(() => import('./views/admin/MedicalClaim/MedicalClaimInbox'));
 const MedicalClaimSettings = React.lazy(() => import('./views/admin/MedicalClaim/MedicalClaimSettings'));
 
-// --- Payment Request (under development: "coming soon" pages) ---------------
+// --- Payment Request ("coming soon" pages until each one is built) ---------
 const PaymentRequestComingSoon = React.lazy(
   () => import('./views/admin/PaymentRequest/PaymentRequestComingSoon'),
 )
+const MarriageAllowanceUserPage = React.lazy(
+  () => import('./views/admin/MarriageAllowance/MarriageAllowanceUserPage'),
+)
+const MarriageAllowanceInbox = React.lazy(
+  () => import('./views/admin/MarriageAllowance/MarriageAllowanceInbox'),
+)
+const MarriageAllowanceSettings = React.lazy(
+  () => import('./views/admin/MarriageAllowance/MarriageAllowanceSettings'),
+)
+
+// --- FAQ / Ask AI usage --------------------------------------------------
+const FaqAnalytics = React.lazy(() => import('./views/admin/FaqAnalytics/FaqAnalytics'))
 
 // --- HRIS reporting --------------------------------------------------------
 const HrisExplorer = React.lazy(() => import('./views/admin/HrisReport/HrisExplorer'));
@@ -358,6 +370,12 @@ const routes = [
     element: ProfileAnalytics,
     roles: ['admin']
   },
+  {
+    path: '/admin/faq-analytics',
+    name: 'FAQ Analytics',
+    element: FaqAnalytics,
+    roles: ['admin']
+  },
 
   // --- Medical Reimbursement -------------------------------------------------
   // The inbox is open to both roles: the backend decides who is HR, director
@@ -382,14 +400,33 @@ const routes = [
   },
 
   // --- Payment Request -------------------------------------------------------
-  // Marriage Allowance, Cash Indemnity, Cost Sharing, Funeral Expense — one
-  // "coming soon" page each until the real request forms are built.
-  ...PAYMENT_REQUESTS.map((p) => ({
+  // Marriage Allowance is live; Cash Indemnity, Cost Sharing and Funeral
+  // Expense open a "coming soon" page until their forms are built.
+  ...PAYMENT_REQUESTS.filter((p) => !p.live).map((p) => ({
     path: paymentRequestPath(p.slug),
     name: p.title,
     element: PaymentRequestComingSoon,
     roles: ['admin', 'user'],
   })),
+  {
+    path: paymentRequestPath('marriage-allowance'),
+    name: 'Marriage Allowance',
+    element: MarriageAllowanceUserPage,
+    roles: ['admin', 'user'],
+  },
+  // Open to both roles: the backend decides who is HR, approver or finance.
+  {
+    path: `${paymentRequestPath('marriage-allowance')}/inbox`,
+    name: 'Marriage Allowance Inbox',
+    element: MarriageAllowanceInbox,
+    roles: ['admin', 'user'],
+  },
+  {
+    path: '/admin/payment-request/marriage-allowance/settings',
+    name: 'Marriage Allowance Settings',
+    element: MarriageAllowanceSettings,
+    roles: ['admin'],
+  },
 
   // --- Frequently Asked Questions ------------------------------------------
   {

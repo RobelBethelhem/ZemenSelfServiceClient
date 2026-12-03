@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import { fetchFaqs, FAQ_CHANGED_EVENT, FAQ_TOPICS, topicForPath, topicLabel } from '../api/faq'
+import { trackFaq } from '../api/faqAnalytics'
 import renderRichText from './announcement/richText'
 import AiChat from './faq/AiChat'
 import './faq/faq.css'
@@ -174,6 +175,12 @@ const FaqFab = () => {
     writeMode(next)
   }
 
+  // FAQ Analytics: the employee chose Ask AI themselves.
+  const chooseAi = () => {
+    setMode('ai')
+    trackFaq(accessToken, { event: 'ai_mode', page: location.pathname })
+  }
+
   const fabRef = useRef(null)
   const panelRef = useRef(null)
   const dragRef = useRef(null)
@@ -249,8 +256,30 @@ const FaqFab = () => {
     )
   }, [items, topic, query])
 
+  // FAQ Analytics: a search is logged once the employee stops typing; the
+  // backend folds "lea" -> "leave" -> "leave days" into one search.
+  const trimmedSearch = query.trim()
+  const lastSearch = useRef('')
+  useEffect(() => {
+    if (!open || mode !== 'faq' || trimmedSearch.length < 2) return undefined
+    if (trimmedSearch.toLowerCase() === lastSearch.current) return undefined
+    const t = setTimeout(() => {
+      lastSearch.current = trimmedSearch.toLowerCase()
+      trackFaq(accessToken, {
+        event: 'search',
+        query: trimmedSearch,
+        results: visible.length,
+        topic: topic === 'all' ? '' : topic,
+        page: location.pathname,
+      })
+    }, 1200)
+    return () => clearTimeout(t)
+  }, [open, mode, trimmedSearch, visible.length, topic, accessToken, location.pathname])
+
   const openPanel = () => {
     const pageTopic = topicForPath(location.pathname)
+    lastSearch.current = ''
+    trackFaq(accessToken, { event: 'open', page: location.pathname, topic: pageTopic || '' })
     setTopic(pageTopic && counts[pageTopic] ? pageTopic : 'all')
     setQuery('')
     setOpenId(null)
@@ -367,7 +396,7 @@ const FaqFab = () => {
               role="tab"
               aria-selected={mode === 'ai'}
               className={mode === 'ai' ? 'is-active' : ''}
-              onClick={() => setMode('ai')}
+              onClick={chooseAi}
             >
               <span className="zb-faq-spark" aria-hidden="true">
                 ✦
@@ -428,7 +457,7 @@ const FaqFab = () => {
                       </div>
                     ) : null}
                     <div>
-                      <button type="button" onClick={() => setMode('ai')}>
+                      <button type="button" onClick={chooseAi}>
                         Ask Zemen AI instead
                       </button>
                     </div>
@@ -442,7 +471,17 @@ const FaqFab = () => {
                           type="button"
                           className="zb-faq-q"
                           aria-expanded={expanded}
-                          onClick={() => setOpenId(expanded ? null : item._id)}
+                          onClick={() => {
+                            if (!expanded) {
+                              trackFaq(accessToken, {
+                                event: 'item',
+                                faq_id: item._id,
+                                topic: item.topic,
+                                page: location.pathname,
+                              })
+                            }
+                            setOpenId(expanded ? null : item._id)
+                          }}
                         >
                           <span>{item.question}</span>
                           <span className="zb-faq-chevron" aria-hidden="true">

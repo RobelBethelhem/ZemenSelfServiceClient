@@ -1,7 +1,7 @@
 // Payment Request — the four employee payment requests planned for the
-// portal. Under development: each one opens a "coming soon" page for now.
-// One list drives the sidebar (_nav.js), the routes (routes.js) and the page,
-// so adding the real forms later means replacing the page per entry.
+// portal. One list drives the sidebar (_nav.js), the routes (routes.js) and the
+// "coming soon" page. `live` ones have their own module (Marriage Allowance:
+// views/admin/MarriageAllowance); the rest still open the "coming soon" page.
 import { cilHeart, cilMoney, cilPeople, cilShieldAlt } from '@coreui/icons'
 
 export const PAYMENT_REQUESTS = [
@@ -10,6 +10,7 @@ export const PAYMENT_REQUESTS = [
     title: 'Marriage Allowance',
     summary: 'Request the marriage allowance.',
     icon: cilHeart,
+    live: true,
   },
   {
     slug: 'cash-indemnity',

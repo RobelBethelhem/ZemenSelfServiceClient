@@ -50,11 +50,19 @@ export const diagnoseZemenAi = async ({ accessToken }) => {
   return payload.data
 }
 
-export const askZemenAi = async ({ accessToken, query, history = [], signal, onEvent }) => {
+// `sessionId` groups the questions of one chat for FAQ Analytics.
+export const askZemenAi = async ({
+  accessToken,
+  query,
+  history = [],
+  sessionId,
+  signal,
+  onEvent,
+}) => {
   const response = await fetch(`${API_BASE}/ai/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-access-token': accessToken },
-    body: JSON.stringify({ query, history }),
+    body: JSON.stringify({ query, history, session_id: sessionId }),
     signal,
   })
   if (!response.ok || !response.body) {
