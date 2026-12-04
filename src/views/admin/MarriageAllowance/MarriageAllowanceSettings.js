@@ -388,9 +388,13 @@ const MarriageAllowanceSettings = () => {
         </CRow>
 
         <h2 className="h6">Approvers (&quot;Approved by&quot;)</h2>
-        <p className="small text-medium-emphasis mb-2">
+        <p className="small text-medium-emphasis mb-1">
           Up to two people. Either one approves a request after HR has checked it; whoever checked a
           request cannot also approve it.
+        </p>
+        <p className="small zb-ma-shared mb-2">
+          Shared by Marriage Allowance and Cash Indemnity. Changing them here changes them there
+          too.
         </p>
         <div className="mb-2 d-flex flex-wrap">
           {approvers.length ? (
@@ -422,9 +426,13 @@ const MarriageAllowanceSettings = () => {
         </CRow>
 
         <h2 className="h6">Finance staff</h2>
-        <p className="small text-medium-emphasis mb-2">
+        <p className="small text-medium-emphasis mb-1">
           They see approved requests with the letter and the certificate, can print both, and
           approve the payment. Any one of them may act.
+        </p>
+        <p className="small zb-ma-shared mb-2">
+          Shared by Medical Reimbursement, Marriage Allowance and Cash Indemnity. Changing them here
+          changes them there too.
         </p>
         <div className="mb-2 d-flex flex-wrap">
           {finance.length ? (

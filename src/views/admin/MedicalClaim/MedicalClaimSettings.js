@@ -204,8 +204,12 @@ const MedicalClaimSettings = () => {
         </CRow>
 
         <h2 className="h6">Finance staff</h2>
-        <p className="small text-medium-emphasis mb-2">
+        <p className="small text-medium-emphasis mb-1">
           Any of them can record a payment. Finance cannot return a claim.
+        </p>
+        <p className="small zb-mc-shared mb-2">
+          Shared by Medical Reimbursement, Marriage Allowance and Cash Indemnity. Changing them here
+          changes them there too.
         </p>
         <div className="mb-2 d-flex flex-wrap">
           {finance.length ? (

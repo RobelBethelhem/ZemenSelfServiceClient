@@ -32,6 +32,7 @@ const _nav = (
     profileIsNew = false,
     claims = { inbox: false, waiting: 0 },
     marriage = { inbox: false, waiting: 0 },
+    cash = { inbox: false, waiting: 0 },
   } = {},
 ) => [
   {
@@ -78,9 +79,9 @@ const _nav = (
     ],
   },
 
-  // Both roles. Marriage Allowance is live (its inbox shows for HR, the
-  // approvers and finance staff, with the number waiting); the others still
-  // open a "coming soon" page.
+  // Both roles. Marriage Allowance and Cash Indemnity are live (their inboxes
+  // show for HR, the approvers and finance staff, with the number waiting);
+  // the others still open a "coming soon" page.
   {
     component: CNavGroup,
     name: 'Payment Request',
@@ -104,12 +105,27 @@ const _nav = (
             },
           ]
         : []),
+      ...(cash.inbox
+        ? [
+            {
+              component: CNavItem,
+              name: 'Cash Inbox',
+              to: `${paymentRequestPath('cash-indemnity')}/inbox`,
+              ...(cash.waiting ? { badge: { color: 'danger', text: String(cash.waiting) } } : {}),
+            },
+          ]
+        : []),
       ...(userRole === 'admin'
         ? [
             {
               component: CNavItem,
               name: 'Marriage Settings',
               to: '/admin/payment-request/marriage-allowance/settings',
+            },
+            {
+              component: CNavItem,
+              name: 'Cash Settings',
+              to: '/admin/payment-request/cash-indemnity/settings',
             },
           ]
         : []),

@@ -588,3 +588,12 @@
     font-size: 0.7rem;
   }
 }
+
+/* Finance staff are shared by the payment requests. */
+.zb-mc-shared {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 8px;
+  color: var(--cui-info-text-emphasis, #055160);
+  background: rgba(var(--cui-info-rgb, 57, 159, 246), 0.12);
+}

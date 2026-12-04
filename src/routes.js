@@ -95,6 +95,15 @@ const MarriageAllowanceInbox = React.lazy(
 const MarriageAllowanceSettings = React.lazy(
   () => import('./views/admin/MarriageAllowance/MarriageAllowanceSettings'),
 )
+const CashIndemnityUserPage = React.lazy(
+  () => import('./views/admin/CashIndemnity/CashIndemnityUserPage'),
+)
+const CashIndemnityInbox = React.lazy(
+  () => import('./views/admin/CashIndemnity/CashIndemnityInbox'),
+)
+const CashIndemnitySettings = React.lazy(
+  () => import('./views/admin/CashIndemnity/CashIndemnitySettings'),
+)
 
 // --- FAQ / Ask AI usage --------------------------------------------------
 const FaqAnalytics = React.lazy(() => import('./views/admin/FaqAnalytics/FaqAnalytics'))
@@ -400,7 +409,7 @@ const routes = [
   },
 
   // --- Payment Request -------------------------------------------------------
-  // Marriage Allowance is live; Cash Indemnity, Cost Sharing and Funeral
+  // Marriage Allowance and Cash Indemnity are live; Cost Sharing and Funeral
   // Expense open a "coming soon" page until their forms are built.
   ...PAYMENT_REQUESTS.filter((p) => !p.live).map((p) => ({
     path: paymentRequestPath(p.slug),
@@ -425,6 +434,25 @@ const routes = [
     path: '/admin/payment-request/marriage-allowance/settings',
     name: 'Marriage Allowance Settings',
     element: MarriageAllowanceSettings,
+    roles: ['admin'],
+  },
+  {
+    path: paymentRequestPath('cash-indemnity'),
+    name: 'Cash Indemnity',
+    element: CashIndemnityUserPage,
+    roles: ['admin', 'user'],
+  },
+  // Open to both roles: the backend decides who is HR, approver or finance.
+  {
+    path: `${paymentRequestPath('cash-indemnity')}/inbox`,
+    name: 'Cash Indemnity Inbox',
+    element: CashIndemnityInbox,
+    roles: ['admin', 'user'],
+  },
+  {
+    path: '/admin/payment-request/cash-indemnity/settings',
+    name: 'Cash Indemnity Settings',
+    element: CashIndemnitySettings,
     roles: ['admin'],
   },
 

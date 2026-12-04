@@ -1,0 +1,214 @@
+/* ==========================================================================
+   Cash Indemnity — builds on the Medical Reimbursement and Marriage Allowance
+   styles (zb-mc-, zb-ma-); only what is new lives here.
+   ========================================================================== */
+
+.zb-ci .zb-mc-me dl {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* --- small tags ------------------------------------------------------------- */
+
+.zb-ci-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: 1px;
+  white-space: nowrap;
+  color: var(--cui-secondary-color, #6b7785);
+  background: var(--cui-tertiary-bg, #eceff3);
+}
+
+.zb-ci-tag.is-cash {
+  color: #7a4b00;
+  background: rgba(var(--cui-warning-rgb, 249, 177, 21), 0.28);
+}
+
+.zb-ci-tag.is-move {
+  color: #0d5d2b;
+  background: rgba(var(--cui-success-rgb, 46, 184, 92), 0.2);
+}
+
+/* --- positions in HRIS -------------------------------------------------------- */
+
+.zb-ci-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.zb-ci-history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 7px 10px 7px 14px;
+  border-left: 3px solid var(--cui-border-color, #dbdfe6);
+  font-size: 0.9rem;
+}
+
+.zb-ci-history li + li {
+  border-top: 1px solid var(--cui-border-color-translucent, rgba(0, 0, 0, 0.06));
+}
+
+.zb-ci-history li.is-cash {
+  border-left-color: var(--cui-warning, #f9b115);
+}
+
+.zb-ci-history li.is-current {
+  font-weight: 600;
+}
+
+.zb-ci-history li.is-move {
+  border-left-color: var(--cui-success, #2eb85c);
+}
+
+.zb-ci-history-when {
+  color: var(--cui-secondary-color, #6b7785);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* --- the move, on the form -------------------------------------------------- */
+
+.zb-ci-move {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--cui-tertiary-bg, #f3f5f8);
+}
+
+.zb-ci-move-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.zb-ci-move-from,
+.zb-ci-move-to {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.zb-ci-move-from small,
+.zb-ci-move-to small {
+  font-weight: 400;
+  color: var(--cui-secondary-color, #6b7785);
+}
+
+.zb-ci-move-arrow {
+  font-size: 1.3rem;
+  color: var(--cui-secondary-color, #6b7785);
+}
+
+.zb-ci-move-share {
+  font-size: 0.9rem;
+}
+
+/* --- Finance: the amount to pay --------------------------------------------- */
+
+.zb-ci-payable {
+  height: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(var(--cui-success-rgb, 46, 184, 92), 0.1);
+}
+
+.zb-ci-payable-amount {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* --- settings --------------------------------------------------------------- */
+
+.zb-ci-dropdown {
+  position: absolute;
+  z-index: 1050;
+  width: 100%;
+  max-height: 300px;
+  overflow-y: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.zb-ci-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+/* Tinted over the item's own (opaque) background, so the page below never
+   shows through the open list. */
+.zb-ci-option.is-on {
+  background-image: linear-gradient(
+    rgba(var(--cui-success-rgb, 46, 184, 92), 0.12),
+    rgba(var(--cui-success-rgb, 46, 184, 92), 0.12)
+  );
+}
+
+/* Position names are long; let the chips show them whole. */
+.zb-ci .zb-mc-file span {
+  max-width: 420px;
+}
+
+.zb-ci-check {
+  flex: 0 0 18px;
+  font-weight: 700;
+  color: var(--cui-success, #2eb85c);
+}
+
+.zb-ci-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.zb-ci-suggest-chip {
+  padding: 2px 10px;
+  border: 1px dashed var(--cui-border-color, #c4c9d0);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+}
+
+.zb-ci-suggest-chip:hover,
+.zb-ci-suggest-chip:focus-visible {
+  border-style: solid;
+  background: rgba(var(--cui-warning-rgb, 249, 177, 21), 0.15);
+}
+
+.zb-ci-step {
+  display: grid;
+  justify-content: start;
+  grid-template-columns: minmax(180px, 260px) minmax(150px, 200px) auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.zb-ci-shared {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 8px;
+  color: var(--cui-info-text-emphasis, #055160);
+  background: rgba(var(--cui-info-rgb, 57, 159, 246), 0.12);
+}
+
+@media (max-width: 576px) {
+  .zb-ci-step {
+    grid-template-columns: 1fr auto;
+  }
+
+  .zb-ci-step .input-group:nth-child(2) {
+    grid-column: 1;
+  }
+}
